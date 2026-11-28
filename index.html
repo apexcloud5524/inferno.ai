@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Inferno is an interactive physics playground. Build and explore physics simulations with live controls.">
+  <meta name="description" content="Inferno — an interactive physics playground and local physics tutor.">
   <title>Inferno — Physics Playground</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,11 +18,13 @@
         <button class="history-item active" data-scene="blackhole"><span>◉</span> Black hole</button>
         <button class="history-item" data-scene="projectile"><span>↗</span> Projectile motion</button>
         <button class="history-item" data-scene="orbital"><span>◎</span> Orbital mechanics</button>
+        <button class="history-item" data-scene="pi"><span>π</span> Pi & circles</button>
+        <button class="history-item" data-scene="criticality"><span>⚛</span> Reactor criticality</button>
         <button class="history-item" data-scene="airfoil"><span>≋</span> Airfoil lift</button>
         <button class="history-item" data-scene="fusion"><span>✦</span> Fusion reactor</button>
         <button class="history-item" data-scene="pendulum"><span>⌇</span> Double pendulum</button>
       </nav>
-      <div class="sidebar-footer"><i class="status-dot"></i><div><strong>Simulation engine</strong><small>Running locally in your browser</small></div></div>
+      <div class="sidebar-footer"><i class="status-dot"></i><div><strong>Local physics tutor</strong><small>No remote model connected</small></div></div>
     </aside>
 
     <section class="workspace">
@@ -30,13 +32,10 @@
         <div class="title-area"><p class="eyebrow">PHYSICS PLAYGROUND</p><h1 id="experimentTitle">Black hole accretion</h1></div>
         <label class="selector-label" for="sceneSelect">SIMULATION
           <select id="sceneSelect">
-            <option value="blackhole">Black hole accretion</option>
-            <option value="projectile">Projectile motion</option>
-            <option value="orbital">Orbital mechanics</option>
-            <option value="airfoil">Airfoil lift</option>
-            <option value="fusion">Fusion reactor</option>
-            <option value="pendulum">Double pendulum</option>
-            <option value="particles">Particle field</option>
+            <option value="blackhole">Black hole accretion</option><option value="projectile">Projectile motion</option>
+            <option value="orbital">Orbital mechanics</option><option value="pi">Pi & rolling circle</option>
+            <option value="criticality">Reactor criticality</option><option value="airfoil">Airfoil lift</option>
+            <option value="fusion">Fusion reactor</option><option value="pendulum">Double pendulum</option><option value="particles">Particle field</option>
           </select>
         </label>
         <div class="top-actions">
@@ -51,7 +50,7 @@
           <canvas id="playground" aria-label="Live physics simulation"></canvas>
           <div class="stage-overlay"><span class="live-pill"><i></i><span id="runState">LIVE</span></span><span class="fps" id="fpsCounter">— FPS</span></div>
           <div class="canvas-watermark">APEX PHYSICS · V1</div>
-          <div class="object-info"><strong id="objectName">Black hole accretion</strong><span id="objectDescription">Matter spirals inward under gravity. Click to add matter.</span></div>
+          <div class="object-info"><strong id="objectName">Black hole accretion</strong><span id="objectDescription">Matter spirals inward under gravity. Ask to add a planet.</span></div>
         </section>
 
         <aside class="controls-panel">
@@ -60,24 +59,18 @@
             <button class="panel-tab" id="learnTab" role="tab" aria-selected="false" type="button">Learn / Slides</button>
           </div>
           <section id="controlsView" role="tabpanel">
-            <div class="controls-heading"><div><p class="eyebrow">ADJUST THE MODEL</p><h2>Parameters</h2></div><button class="small-button" id="randomizeButton" type="button">Randomize</button></div>
-            <div id="controls" class="controls"></div>
-            <section id="telemetry" class="telemetry"></section>
+            <div class="controls-heading"><div><p class="eyebrow">ADJUST THE MODEL</p><h2>Parameters</h2></div><div class="control-actions"><button class="small-button" id="addPlanetButton" type="button">＋ Planet</button><button class="small-button" id="randomizeButton" type="button">Randomize</button></div></div>
+            <div id="controls" class="controls"></div><section id="telemetry" class="telemetry"></section>
           </section>
           <section id="learnView" class="learn-view" role="tabpanel" hidden></section>
         </aside>
       </div>
 
-      <section class="chat-bar" aria-label="Create a simulation">
-        <div class="prompt-chips">
-          <button data-prompt="black hole with particles falling in">Black hole</button>
-          <button data-prompt="projectile motion">Projectile</button>
-          <button data-prompt="planet orbiting a star">Orbit</button>
-          <button data-prompt="fusion reactor">Fusion</button>
-          <button data-prompt="airfoil lift">Airfoil</button>
-        </div>
-        <form id="chatForm"><div class="chat-input-wrap"><span class="spark">✦</span><input id="promptInput" autocomplete="off" placeholder="Describe a physics experiment to build…" aria-label="Describe a physics experiment"><button type="submit" class="send-button" aria-label="Build simulation">➤</button></div></form>
-        <p class="local-note">Interactive models for learning · no backend or AI service connected</p>
+      <section class="chat-bar" aria-label="Tutor chat">
+        <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message assistant"><span class="message-avatar">✦</span><div><b>Inferno · local tutor</b><p>Ask a physics question or describe what to build. Try “Explain pi” or “Add a planet to this black hole”. I’ll pair a short explanation with an interactive model.</p></div></div></div>
+        <div class="prompt-chips"><button data-prompt="Explain pi to me">Explain pi</button><button data-prompt="How does a nuclear reactor stay critical?">Reactor criticality</button><button data-prompt="Add a planet to this black hole">Add a planet</button><button data-prompt="Create a solar system">Solar system</button></div>
+        <form id="chatForm"><div class="chat-input-wrap"><span class="spark">✦</span><input id="promptInput" autocomplete="off" placeholder="Ask a question or describe an object to build…" aria-label="Ask Inferno"><button type="submit" class="send-button" aria-label="Send to Inferno">➤</button></div></form>
+        <p class="local-note">Local demo tutor with guided topics · not connected to a hosted LLM</p>
       </section>
     </section>
   </main>

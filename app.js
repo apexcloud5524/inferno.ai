@@ -1,274 +1,54 @@
-const canvas = document.querySelector('#playground');
-const ctx = canvas.getContext('2d');
-const controlsEl = document.querySelector('#controls');
-const titleEl = document.querySelector('#experimentTitle');
-const objectNameEl = document.querySelector('#objectName');
-const objectDescriptionEl = document.querySelector('#objectDescription');
-const telemetryEl = document.querySelector('#telemetry');
-const controlsView = document.querySelector('#controlsView');
-const learnView = document.querySelector('#learnView');
-const select = document.querySelector('#sceneSelect');
+const canvas=document.querySelector('#playground');
+const ctx=canvas.getContext('2d');
+const controlsEl=document.querySelector('#controls');
+const titleEl=document.querySelector('#experimentTitle');
+const objectNameEl=document.querySelector('#objectName');
+const objectDescriptionEl=document.querySelector('#objectDescription');
+const telemetryEl=document.querySelector('#telemetry');
+const controlsView=document.querySelector('#controlsView');
+const learnView=document.querySelector('#learnView');
+const select=document.querySelector('#sceneSelect');
+const chatLog=document.querySelector('#chatLog');
 
-const scenes = {
-  blackhole: {
-    title: 'Black hole accretion', description: 'Matter spirals inward under gravity. Click to add matter.',
-    controls: [['Mass','mass',12,1,30,1,'M☉'],['Gravity strength','gravity',70,10,100,1,'%'],['Disk speed','speed',1,0.2,3,0.1,'×'],['Disk glow','glow',75,15,100,1,'%'],['Spin','spin',4,0,10,0.1,'/10']],
-    learn: `<h2>Black holes & accretion</h2><p>A black hole is a region where gravity is so strong that, inside the event horizon, not even light can escape. The bright disk shown here is hot matter orbiting <em>outside</em> the horizon.</p><div class="lesson"><b>Why does matter spiral in?</b><p>Gas and dust orbit at different speeds, collide, and exchange angular momentum. Some material loses orbital energy and drifts inward while the disk heats and glows.</p></div><div class="lesson"><b>Gravitational lensing</b><p>Mass curves spacetime, bending the paths of light. The bright arcs in this illustration suggest lensing; they are artistic, not a ray-traced prediction.</p></div><p class="formula">Schwarzschild radius: Rₛ = 2GM / c²</p><p>For a non-rotating black hole, every solar mass adds about 2.953 km to Rₛ. This simplified playground uses a Newtonian particle model plus an illustrative horizon—not a full general-relativity simulation.</p>`,
-  },
-  projectile: {
-    title: 'Projectile motion', description: 'Launch a projectile and explore its trajectory.',
-    controls: [['Launch speed','launchSpeed',45,5,100,1,'m/s'],['Launch angle','launchAngle',45,5,85,1,'°'],['Gravity','projectileGravity',9.8,1,20,0.1,'m/s²'],['Air resistance','drag',0,0,80,1,'%']],
-    learn: `<h2>Projectile motion</h2><p>Ignoring air resistance, horizontal velocity stays constant while gravity accelerates the projectile downward.</p><div class="lesson"><b>Equations</b><p>x = v₀ cos(θ)t<br>y = v₀ sin(θ)t − ½gt²</p></div><p>Try changing launch angle and speed. The model includes an optional simplified drag control.</p>`,
-  },
-  orbital: {
-    title: 'Orbital mechanics', description: 'Change gravity and orbital speed to reshape the orbit.',
-    controls: [['Central mass','orbitMass',100,20,200,1,'%'],['Orbital speed','orbitSpeed',100,20,180,1,'%'],['Orbit radius','orbitRadius',120,65,190,1,'px'],['Gravity','orbitGravity',100,20,180,1,'%']],
-    learn: `<h2>Orbital mechanics</h2><p>An orbit is continuous free-fall: a body's sideways velocity keeps it missing the central object as gravity curves its path.</p><div class="lesson"><b>Circular orbital speed</b><p>v = √(GM/r). Increasing central mass or decreasing orbital radius raises the speed needed for a circular orbit.</p></div><p>Change orbital speed to see the path become more circular, elliptical, or unbound.</p>`,
-  },
-  airfoil: {
-    title: 'Airfoil lift', description: 'Explore how speed, wing area, and angle affect lift.',
-    controls: [['Angle of attack','angleAttack',8,-5,25,1,'°'],['Air speed','airSpeed',45,10,120,1,'m/s'],['Air density','airDensity',1.225,0.5,2,0.025,'kg/m³'],['Wing area','wingArea',12,2,40,1,'m²']],
-    learn: `<h2>Airfoil lift</h2><p>A wing deflects airflow and creates a pressure distribution. Its lift depends strongly on speed, air density, wing area, and angle of attack.</p><div class="lesson"><b>Lift equation</b><p>L = ½ρv²SC<sub>L</sub></p></div><p>This simplified illustration estimates lift with an approximate coefficient. Real airfoil performance depends on shape, Reynolds number, and flow separation.</p>`,
-  },
-  fusion: {
-    title: 'Fusion reactor', description: 'A stylized plasma and magnetic confinement visualization.',
-    controls: [['Temperature','temperature',150,20,300,1,'MK'],['Magnetic field','magnetism',70,10,100,1,'T'],['Plasma speed','speed',2,0.2,5,0.1,'×'],['Plasma density','density',55,10,100,1,'%'],['Glow','glow',80,15,100,1,'%']],
-    learn: `<h2>Fusion reactor</h2><p>Fusion joins light atomic nuclei and can release energy. Experimental tokamaks use strong magnetic fields to confine hot plasma away from reactor walls.</p><div class="lesson"><b>What the scene shows</b><p>Magnetic field lines and moving plasma are visual metaphors, not a reactor design or a plasma-physics solver.</p></div>`,
-  },
-  pendulum: {
-    title: 'Double pendulum', description: 'Two linked arms create sensitive, chaotic motion.',
-    controls: [['Gravity','pendulumGravity',9.8,1,20,0.1,'m/s²'],['First arm length','length1',120,50,180,1,'px'],['Second arm length','length2',100,50,160,1,'px'],['Damping','damping',0.4,0,3,0.1,'×'],['Trail length','trail',70,10,100,1,'%']],
-    learn: `<h2>Double pendulum</h2><p>A double pendulum is a simple example of a deterministic chaotic system. Tiny changes in starting conditions can lead to very different motion.</p><div class="lesson"><b>Try it</b><p>Change arm lengths or gravity and compare the evolving colored trail. This visualization uses a lightweight approximate motion model.</p></div>`,
-  },
-  particles: {
-    title: 'Particle field', description: 'Explore emergent motion from many interacting particles.',
-    controls: [['Particle count','particleCount',140,20,320,10,''],['Speed','speed',2,0.2,5,0.1,'×'],['Attraction','attraction',50,0,100,1,'%'],['Turbulence','turbulence',35,0,100,1,'%'],['Glow','glow',70,15,100,1,'%']],
-    learn: `<h2>Particle field</h2><p>Each dot follows simple local rules. Together they create patterns that are easier to recognize at the group level than to predict from any one particle.</p>`,
-  },
+const scenes={
+ blackhole:{title:'Black hole accretion',description:'Matter spirals inward under gravity. Ask to add a planet.',controls:[['Black-hole mass','mass',12,1,30,1,'M☉'],['Gravity strength','gravity',70,10,100,1,'%'],['Disk speed','speed',1,.2,3,.1,'×'],['Disk glow','glow',75,15,100,1,'%'],['Spin','spin',4,0,10,.1,'/10'],['Planet mass','planetMass',1,0.2,5,.1,'Earths'],['Start distance','startDistance',145,80,230,1,'px'],['Orbital speed','planetSpeed',100,20,180,1,'%'],['Orbital drag','planetDrag',0,0,100,1,'%']],
+ learn:`<h2>Black holes & accretion</h2><p>A black hole is a region where gravity is so strong that, inside the event horizon, not even light can escape. The bright disk is hot matter orbiting <em>outside</em> the horizon.</p><div class="lesson"><b>Why does matter spiral in?</b><p>Orbiting material can lose angular momentum through interactions and drift inward. Use <b>＋ Planet</b> or ask “add a planet” to launch a visible test body. Change its speed and drag to compare orbiting with infall.</p></div><div class="lesson"><b>Gravitational lensing</b><p>Mass curves spacetime and bends light paths. The halo is illustrative, not a ray-traced prediction.</p></div><p class="formula">Schwarzschild radius: Rₛ = 2GM / c²</p><p>This is an educational, softened Newtonian particle model with a schematic horizon—not a general-relativity solver.</p>`},
+ projectile:{title:'Projectile motion',description:'Launch a projectile and explore its trajectory.',controls:[['Launch speed','launchSpeed',45,5,100,1,'m/s'],['Launch angle','launchAngle',45,5,85,1,'°'],['Gravity','projectileGravity',9.8,1,20,.1,'m/s²'],['Air resistance','drag',0,0,80,1,'%']],learn:`<h2>Projectile motion</h2><p>Ignoring air resistance, horizontal velocity stays constant while gravity accelerates the projectile downward.</p><div class="lesson"><b>Equations</b><p>x = v₀ cos(θ)t<br>y = v₀ sin(θ)t − ½gt²</p></div><p>Change launch angle, speed, gravity, or simplified drag.</p>`},
+ orbital:{title:'Orbital mechanics',description:'Change gravity and orbital speed to reshape the orbit.',controls:[['Central mass','orbitMass',100,20,200,1,'%'],['Orbital speed','orbitSpeed',100,20,180,1,'%'],['Orbit radius','orbitRadius',120,65,190,1,'px'],['Gravity','orbitGravity',100,20,180,1,'%']],learn:`<h2>Orbital mechanics</h2><p>An orbit is continuous free-fall: sideways velocity keeps a body missing the central object as gravity curves its path.</p><div class="lesson"><b>Circular orbital speed</b><p>v = √(GM/r). Higher mass or smaller radius needs greater speed for a circular orbit.</p></div><p>Change speed to compare a bound orbit with escape.</p>`},
+ pi:{title:'Pi & the rolling circle',description:'Roll a circle and compare its circumference with its diameter.',controls:[['Circle radius','piRadius',72,30,130,1,'px'],['Polygon sides','piSides',8,3,200,1,''],['Roll animation','piRoll',1,0,2,.05,'×'],['Precision digits','piDigits',6,2,12,1,'']],learn:`<h2>Why is π about 3.14159?</h2><div class="lesson"><b>1 · Radius</b><p>The radius is the distance from the center to the edge. The diameter crosses the whole circle: d = 2r.</p></div><div class="lesson"><b>2 · Unroll the circle</b><p>One full turn moves the circle forward by one circumference, C. The ratio C/d is always π, whatever the circle's size.</p></div><div class="lesson"><b>3 · Polygon estimate</b><p>A polygon inside the circle has a perimeter slightly shorter than the circumference. Increase its sides to make the estimate approach π.</p></div><p class="formula">π = C/d = 3.1415926535…</p>`},
+ criticality:{title:'Reactor criticality (concept)',description:'A teaching model of neutron generations; not a reactor simulator.',controls:[['Effective multiplication k','keff',1,0.6,1.4,.01,''],['Starting neutrons','neutronSeed',12,1,40,1,''],['Generation speed','generationSpeed',1,0.2,3,.1,'×']],learn:`<h2>How does a reactor stay critical?</h2><p>In a fission chain reaction, a neutron can trigger fission and release more neutrons. A reactor is <b>critical</b> when, on average, one neutron from each generation causes one fission in the next.</p><div class="lesson"><b>Effective multiplication factor</b><p>kₑff &lt; 1: subcritical, the chain tends to die away.<br>kₑff = 1: critical, the population is steady on average.<br>kₑff &gt; 1: supercritical, the population grows.</p></div><p>This simplified generation-count visualization is for conceptual learning only. It does not model reactor operation, safety, or design.</p>`},
+ airfoil:{title:'Airfoil lift',description:'Explore how speed, wing area, and angle affect lift.',controls:[['Angle of attack','angleAttack',8,-5,25,1,'°'],['Air speed','airSpeed',45,10,120,1,'m/s'],['Air density','airDensity',1.225,.5,2,.025,'kg/m³'],['Wing area','wingArea',12,2,40,1,'m²']],learn:`<h2>Airfoil lift</h2><p>Lift depends on air density, speed, wing area, and lift coefficient: L = ½ρv²SC<sub>L</sub>.</p><div class="lesson"><b>Try it</b><p>Increase speed: dynamic pressure rises with speed squared. This visualization uses a rough coefficient, not a validated airfoil model.</p></div>`},
+ fusion:{title:'Fusion reactor',description:'A stylized plasma and magnetic confinement visualization.',controls:[['Temperature','temperature',150,20,300,1,'MK'],['Magnetic field','magnetism',70,10,100,1,'T'],['Plasma speed','speed',2,.2,5,.1,'×'],['Plasma density','density',55,10,100,1,'%'],['Glow','glow',80,15,100,1,'%']],learn:`<h2>Fusion reactor</h2><p>Fusion joins light atomic nuclei and can release energy. Tokamaks use strong magnetic fields to confine hot plasma away from reactor walls.</p><p>This is a visual metaphor, not a reactor design or plasma solver.</p>`},
+ pendulum:{title:'Double pendulum',description:'Two linked arms create sensitive, chaotic motion.',controls:[['Gravity','pendulumGravity',9.8,1,20,.1,'m/s²'],['First arm length','length1',120,50,180,1,'px'],['Second arm length','length2',100,50,160,1,'px'],['Damping','damping',.4,0,3,.1,'×'],['Trail length','trail',70,10,100,1,'%']],learn:`<h2>Double pendulum</h2><p>A double pendulum is a deterministic chaotic system: tiny changes in starting conditions can lead to very different motion.</p><div class="lesson"><b>Try it</b><p>Change arm lengths or gravity and compare the evolving trail.</p></div>`},
+ particles:{title:'Particle field',description:'Explore emergent motion from many interacting particles.',controls:[['Particle count','particleCount',140,20,320,10,''],['Speed','speed',2,.2,5,.1,'×'],['Attraction','attraction',50,0,100,1,'%'],['Turbulence','turbulence',35,0,100,1,'%'],['Glow','glow',70,15,100,1,'%']],learn:`<h2>Particle field</h2><p>Each dot follows simple local rules. Together they create patterns that are easier to recognize at the group level than to predict from any one particle.</p>`}
 };
-
-let scene = 'blackhole';
-let paused = false;
-let w = 0, h = 0, dpr = 1, frame = 0;
-let lastStamp = 0, fpsFrames = 0, fpsStart = performance.now();
-let matter = [];
-let orbitAngle = 0;
-let projectileTime = 0;
-let trail = [];
-
-function param(key, fallback) {
-  const el = controlsEl.querySelector(`[data-key="${key}"]`);
-  return el ? Number(el.value) : fallback;
-}
-function resize() {
-  const rect = canvas.getBoundingClientRect();
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = Math.max(1, rect.width); h = Math.max(1, rect.height);
-  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-function addControl([label,key,value,min,max,step,unit]) {
-  const row = document.createElement('div'); row.className = 'control';
-  row.innerHTML = `<div class="control-top"><label for="param-${key}">${label}</label><output>${value}${unit ? ` ${unit}` : ''}</output></div><input id="param-${key}" type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${value}">`;
-  const input = row.querySelector('input');
-  const update = () => {
-    const pct = ((Number(input.value) - min) / (max-min)) * 100;
-    input.style.setProperty('--fill', `${pct}%`);
-    row.querySelector('output').textContent = `${input.value}${unit ? ` ${unit}` : ''}`;
-    updateTelemetry();
-  };
-  input.addEventListener('input', update); update(); controlsEl.appendChild(row);
-}
-function renderTelemetry() {
-  if (scene !== 'blackhole') { telemetryEl.hidden = true; telemetryEl.innerHTML = ''; return; }
-  telemetryEl.hidden = false;
-  telemetryEl.innerHTML = `<h3>LIVE TELEMETRY <span class="idealized">IDEALIZED</span></h3>
-    <div class="telemetry-row"><span>Schwarzschild radius</span><strong id="rsValue">—</strong></div>
-    <div class="telemetry-row"><span>Photon sphere radius</span><strong id="photonValue">—</strong></div>
-    <div class="telemetry-row"><span>Photon-orbit speed*</span><strong id="speedValue">—</strong></div>
-    <p class="telemetry-note">*Schwarzschild model. Spin changes the illustration only; it is not included in these estimates.</p>`;
-  updateTelemetry();
-}
-function updateTelemetry() {
-  if(scene !== 'blackhole') return;
-  const mass = param('mass',12);
-  const rs = 2.95325008 * mass;
-  const rsEl = document.querySelector('#rsValue');
-  const photonEl = document.querySelector('#photonValue');
-  const speedEl = document.querySelector('#speedValue');
-  if(rsEl) rsEl.textContent = `${rs.toFixed(2)} km`;
-  if(photonEl) photonEl.textContent = `${(1.5 * rs).toFixed(2)} km`;
-  if(speedEl) speedEl.textContent = `${Math.round(299792.458 / Math.sqrt(3)).toLocaleString()} km/s`;
-}
-function renderScene(key, reset=true) {
-  scene = scenes[key] ? key : 'blackhole';
-  select.value = scene;
-  const cfg = scenes[scene];
-  titleEl.textContent = cfg.title;
-  objectNameEl.textContent = cfg.title;
-  objectDescriptionEl.textContent = cfg.description;
-  controlsEl.replaceChildren();
-  cfg.controls.forEach(addControl);
-  learnView.innerHTML = cfg.learn;
-  renderTelemetry();
-  document.querySelectorAll('.history-item').forEach(button => button.classList.toggle('active', button.dataset.scene === scene));
-  if(reset) resetSimulation();
-}
-function setTab(tab) {
-  const learning = tab === 'learn';
-  controlsView.hidden = learning;
-  learnView.hidden = !learning;
-  document.querySelector('#controlsTab').classList.toggle('active', !learning);
-  document.querySelector('#learnTab').classList.toggle('active', learning);
-  document.querySelector('#controlsTab').setAttribute('aria-selected', String(!learning));
-  document.querySelector('#learnTab').setAttribute('aria-selected', String(learning));
-}
-function seedMatter(count=230) {
-  matter = [];
-  for(let i=0;i<count;i++) {
-    const angle=Math.random()*Math.PI*2;
-    const radius=58+Math.random()*Math.max(80,Math.min(w,h)*.42);
-    matter.push({x:Math.cos(angle)*radius,y:Math.sin(angle)*radius*.40,
-      vx:-Math.sin(angle)*(0.35+Math.random()*.55),vy:Math.cos(angle)*(0.35+Math.random()*.55),
-      size:.6+Math.random()*1.7,hue:Math.random()});
-  }
-}
-function resetSimulation() {
-  frame=0; orbitAngle=0; projectileTime=0; trail=[];
-  if(scene==='blackhole'||scene==='fusion'||scene==='particles') seedMatter(scene==='particles'?param('particleCount',140):230);
-  if(scene==='pendulum') trail=[];
-}
-function drawBackground() {
-  ctx.fillStyle='#07080d';ctx.fillRect(0,0,w,h);
-  for(let i=0;i<105;i++) {
-    const x=(i*157.31%w), y=(i*i*19.73%h);
-    const shimmer=.2+((Math.sin(frame*.018+i)+1)*.12);
-    ctx.fillStyle=`rgba(210,220,255,${shimmer})`;ctx.fillRect(x,y,i%9===0?1.5:1,i%9===0?1.5:1);
-  }
-}
-function respawnMatter(p) {
-  const a=Math.random()*Math.PI*2,r=Math.max(w,h)*(.35+Math.random()*.2);
-  p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.42;
-  p.vx=-Math.sin(a)*(.5+Math.random()*.7);p.vy=Math.cos(a)*(.5+Math.random()*.7);
-}
-function drawBlackHole(dt) {
-  drawBackground();
-  const cx=w*.5,cy=h*.5,mass=param('mass',12),gravity=param('gravity',70)/70;
-  const speed=param('speed',1),glow=param('glow',75)/100,spin=param('spin',4);
-  const horizon=22+mass*1.05;
-  // Matter uses a softened inverse-square gravitational acceleration and is removed at the horizon.
-  const mu=(0.045+mass*.006)*gravity;
-  matter.forEach(p=>{
-    const r2=p.x*p.x+p.y*p.y+120,r=Math.sqrt(r2);
-    const accel=mu/r2;
-    p.vx-=p.x/r*accel*dt*60*speed;
-    p.vy-=p.y/r*accel*dt*60*speed;
-    p.x+=p.vx*dt*60*speed;p.y+=p.vy*dt*60*speed;
-    const radius=Math.hypot(p.x,p.y);
-    if(radius<horizon || radius>Math.max(w,h)*.85) { respawnMatter(p); return; }
-    const diskY=cy+p.y*.43;
-    const fade=Math.min(1,Math.max(.18,1-radius/(Math.max(w,h)*.9)));
-    const hue=24+Math.round(p.hue*27);
-    ctx.beginPath();ctx.arc(cx+p.x,diskY,p.size,0,Math.PI*2);
-    ctx.fillStyle=`hsla(${hue},100%,${58+p.hue*25}%,${fade})`;
-    ctx.shadowColor=`hsla(${hue},100%,60%,${glow})`;ctx.shadowBlur=3+glow*9;ctx.fill();ctx.shadowBlur=0;
-  });
-  // Luminous, flattened accretion-disk arcs rotate around the dark center.
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(frame*.0015*spin);
-  for(let band=0;band<10;band++) {
-    const rx=horizon*(1.55+band*.19), ry=rx*.37;
-    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,Math.PI*.08,Math.PI*1.9);
-    ctx.strokeStyle=`rgba(255,${105+band*10},${35+band*7},${glow*(.025+band*.004)})`;
-    ctx.lineWidth=2+glow*3;ctx.shadowBlur=12*glow;ctx.shadowColor='#ff743c';ctx.stroke();
-  }
-  ctx.restore();ctx.shadowBlur=0;
-  // A subtle lensing halo and dark event-horizon silhouette.
-  const halo=ctx.createRadialGradient(cx,cy,horizon*.8,cx,cy,horizon*2.7);
-  halo.addColorStop(0,'rgba(0,0,0,1)');halo.addColorStop(.52,'rgba(0,0,0,1)');halo.addColorStop(.64,`rgba(255,144,61,${glow*.52})`);halo.addColorStop(.75,'rgba(255,92,35,.1)');halo.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.beginPath();ctx.arc(cx,cy,horizon*2.7,0,Math.PI*2);ctx.fillStyle=halo;ctx.fill();
-  ctx.beginPath();ctx.arc(cx,cy,horizon,0,Math.PI*2);ctx.fillStyle='#010102';ctx.fill();
-  ctx.strokeStyle=`rgba(255,183,116,${glow*.88})`;ctx.lineWidth=1.5;ctx.shadowBlur=20*glow;ctx.shadowColor='#ff8b49';ctx.stroke();ctx.shadowBlur=0;
-  ctx.fillStyle='rgba(255,255,255,.62)';ctx.font='11px system-ui';ctx.fillText('EVENT HORIZON · schematic',cx+horizon+12,cy-horizon-6);
-}
-function drawProjectile(dt) {
-  drawBackground();const v=param('launchSpeed',45),deg=param('launchAngle',45),g=param('projectileGravity',9.8),drag=param('drag',0)/100;
-  const a=deg*Math.PI/180,flight=2*v*Math.sin(a)/g,range=v*Math.cos(a)*flight,maxHeight=v*v*Math.sin(a)**2/(2*g);
-  const scale=Math.min((w-100)/Math.max(range,1),(h-110)/Math.max(maxHeight,1));const ox=48,oy=h-48;
-  ctx.strokeStyle='rgba(190,200,220,.13)';for(let x=ox;x<w;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=oy;y>0;y-=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
-  ctx.strokeStyle='rgba(255,131,75,.8)';ctx.lineWidth=2;ctx.beginPath();
-  for(let i=0;i<=120;i++){const t=flight*i/120,x=ox+v*Math.cos(a)*t*scale,y=oy-(v*Math.sin(a)*t-.5*g*t*t)*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
-  projectileTime+=dt*(1-drag*.65);if(projectileTime>flight)projectileTime=0;
-  const t=projectileTime,x=ox+v*Math.cos(a)*t*scale,y=oy-(v*Math.sin(a)*t-.5*g*t*t)*scale;
-  ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#ffc06b';ctx.shadowBlur=18;ctx.shadowColor='#ff6b39';ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#c9cad2';ctx.font='12px system-ui';ctx.fillText(`Ideal range: ${range.toFixed(1)} m`,16,24);
-}
-function drawOrbital(dt) {
-  drawBackground();const cx=w*.5,cy=h*.5;
-  const radius=param('orbitRadius',120),mass=param('orbitMass',100)/100,speed=param('orbitSpeed',100)/100,gravity=param('orbitGravity',100)/100;
-  const r=Math.min(radius,Math.min(w,h)*.39);const omega=.025*speed*Math.sqrt(Math.max(.15,mass*gravity));orbitAngle+=dt*60*omega;
-  ctx.beginPath();ctx.ellipse(cx,cy,r,r*.66,0,0,Math.PI*2);ctx.strokeStyle='rgba(150,170,205,.27)';ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();ctx.arc(cx,cy,20+mass*.08,0,Math.PI*2);ctx.fillStyle='#ffc16a';ctx.shadowColor='#ff8f3c';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;
-  const x=cx+Math.cos(orbitAngle)*r,y=cy+Math.sin(orbitAngle)*r*.66;
-  ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#80caff';ctx.shadowColor='#58aaff';ctx.shadowBlur=15;ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#bbb';ctx.font='12px system-ui';ctx.fillText('Change orbital speed to compare bound and escaping motion',16,24);
-}
-function drawAirfoil() {
-  drawBackground();const angle=param('angleAttack',8),speed=param('airSpeed',45),density=param('airDensity',1.225),area=param('wingArea',12);
-  const cx=w*.52,cy=h*.53,tilt=Math.atan(angle/38),cl=Math.max(-.15,Math.min(1.5,.18+angle*.075)),lift=.5*density*speed*speed*area*cl;
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(-tilt);
-  for(let i=-5;i<=5;i++){const y=i*25,phase=frame*.035+i*.55;ctx.beginPath();ctx.moveTo(-w*.43,y);ctx.bezierCurveTo(-w*.2,y-17,w*.12,y-17,w*.43,y);ctx.strokeStyle=`rgba(92,174,255,${.18+Math.min(speed/180,.35)})`;ctx.lineWidth=1.4;ctx.stroke();ctx.beginPath();ctx.arc(-w*.32+((frame*speed*.18+i*47)%(w*.64)),y+Math.sin(phase)*5,2,0,Math.PI*2);ctx.fillStyle='rgba(137,207,255,.8)';ctx.fill()}
-  ctx.beginPath();ctx.moveTo(-90,0);ctx.quadraticCurveTo(10,-22,105,-2);ctx.quadraticCurveTo(22,9,-90,0);ctx.closePath();ctx.fillStyle='#ff9a55';ctx.shadowBlur=24;ctx.shadowColor='#ff673f';ctx.fill();ctx.restore();ctx.shadowBlur=0;
-  ctx.strokeStyle='#ffb15a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+140,cy);ctx.lineTo(cx+140,cy-70);ctx.stroke();ctx.fillStyle='#ffb15a';ctx.font='12px system-ui';ctx.fillText(`Approx. lift: ${Math.round(lift).toLocaleString()} N`,16,24);
-}
-function drawFusion(dt) {
-  ctx.fillStyle='#050910';ctx.fillRect(0,0,w,h);const cx=w*.5,cy=h*.5,mag=param('magnetism',70)/100,speed=param('speed',2),glow=param('glow',80)/100,density=param('density',55)/100;
-  ctx.save();ctx.translate(cx,cy);
-  for(let ring=0;ring<7;ring++){ctx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,rx=90+ring*8+Math.sin(a*3+frame*.025*speed)*12*mag,ry=38+ring*5,x=Math.cos(a)*rx,y=Math.sin(a)*ry;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=`rgba(77,156,255,${.12+glow*.19})`;ctx.lineWidth=1.5;ctx.stroke()}
-  matter.forEach((p,i)=>{const a=Math.atan2(p.y,p.x)+dt*speed*(.012+i%3*.002),r=Math.hypot(p.x,p.y);p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.45;ctx.fillStyle=i%8?'rgba(75,190,255,.7)':'rgba(255,225,155,.95)';ctx.beginPath();ctx.arc(p.x,p.y,p.size+1,0,Math.PI*2);ctx.fill()});
-  const g=ctx.createRadialGradient(0,0,2,0,0,70);g.addColorStop(0,'#fff5ce');g.addColorStop(.25,'#ffb45c');g.addColorStop(1,'rgba(255,88,45,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,70,0,Math.PI*2);ctx.fill();ctx.restore();
-}
-function drawPendulum() {
-  ctx.fillStyle='#08090d';ctx.fillRect(0,0,w,h);const g=param('pendulumGravity',9.8),l1=param('length1',120),l2=param('length2',100),damp=param('damping',.4);
-  const cx=w*.5,cy=35,t=frame*.022*Math.sqrt(g/9.8),a1=1.05*Math.sin(t)*Math.exp(-damp*frame*.0005),a2=1.1*Math.sin(t*1.57+1)*Math.exp(-damp*frame*.00025);
-  const x1=cx+l1*Math.sin(a1),y1=cy+l1*Math.cos(a1),x2=x1+l2*Math.sin(a2),y2=y1+l2*Math.cos(a2);
-  trail.push([x2,y2]);const maxTrail=Math.round(60+param('trail',70)*2);if(trail.length>maxTrail)trail.shift();
-  for(let i=1;i<trail.length;i++){ctx.beginPath();ctx.moveTo(...trail[i-1]);ctx.lineTo(...trail[i]);ctx.strokeStyle=`rgba(255,100,82,${i/trail.length*.5})`;ctx.stroke()}
-  ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  [[cx,cy,4,'#aaa'],[x1,y1,9,'#eee'],[x2,y2,12,'#ff6250']].forEach(([x,y,r,c])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()});
-}
-function drawParticles(dt) {
-  ctx.fillStyle='rgba(7,7,10,.24)';ctx.fillRect(0,0,w,h);const cx=w*.5,cy=h*.5,speed=param('speed',2),pull=param('attraction',50)/100,turb=param('turbulence',35)/100,glow=param('glow',70)/100;
-  matter.forEach((p,i)=>{const dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy)||1;p.vx+=dx/d*.018*pull+Math.sin(frame*.02+i)*.035*turb;p.vy+=dy/d*.018*pull+Math.cos(frame*.018+i)*.035*turb;p.vx*=.995;p.vy*=.995;p.x+=p.vx*speed*dt*60;p.y+=p.vy*speed*dt*60;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=i%12?'rgba(190,130,255,.8)':'#ffe6a4';ctx.shadowBlur=10*glow;ctx.shadowColor='#b47aff';ctx.fill()});ctx.shadowBlur=0;
-}
-function render(now) {
-  const dt=Math.min(.04,(now-lastStamp)/1000||1/60);lastStamp=now;
-  if(!paused){frame++;if(scene==='blackhole')drawBlackHole(dt);else if(scene==='projectile')drawProjectile(dt);else if(scene==='orbital')drawOrbital(dt);else if(scene==='airfoil')drawAirfoil();else if(scene==='fusion')drawFusion(dt);else if(scene==='pendulum')drawPendulum();else drawParticles(dt);}
-  fpsFrames++;if(now-fpsStart>600){document.querySelector('#fpsCounter').textContent=`${Math.round(fpsFrames*1000/(now-fpsStart))} FPS`;fpsFrames=0;fpsStart=now;}
-  requestAnimationFrame(render);
-}
-
-select.addEventListener('change',()=>{setTab('controls');renderScene(select.value)});
-document.querySelectorAll('.history-item').forEach(button=>button.addEventListener('click',()=>{setTab('controls');renderScene(button.dataset.scene)}));
-document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{document.querySelector('#promptInput').value=button.dataset.prompt;document.querySelector('#chatForm').requestSubmit()}));
-document.querySelector('#chatForm').addEventListener('submit',event=>{
-  event.preventDefault();const text=document.querySelector('#promptInput').value.trim().toLowerCase();if(!text)return;
-  let key='blackhole';
-  if(/projectile|cannon|trajectory|throw/.test(text))key='projectile';
-  else if(/orbit|planet|solar|satellite|moon/.test(text))key='orbital';
-  else if(/airfoil|wing|lift|aerodynamic|plane/.test(text))key='airfoil';
-  else if(/fusion|reactor|plasma|tokamak/.test(text))key='fusion';
-  else if(/pendulum|swing/.test(text))key='pendulum';
-  else if(/particle|atom|electron|quantum/.test(text))key='particles';
-  else if(/black hole|singularity|accretion|gravity well/.test(text))key='blackhole';
-  setTab('controls');renderScene(key);document.querySelector('#promptInput').value='';
-});
-document.querySelector('#controlsTab').addEventListener('click',()=>setTab('controls'));
-document.querySelector('#learnTab').addEventListener('click',()=>setTab('learn'));
-document.querySelector('#newChat').addEventListener('click',()=>{document.querySelector('#promptInput').value='';document.querySelector('#promptInput').focus()});
-document.querySelector('#pauseButton').addEventListener('click',event=>{paused=!paused;event.currentTarget.textContent=paused?'▶':'Ⅱ';event.currentTarget.title=paused?'Resume simulation':'Pause simulation';document.querySelector('#runState').textContent=paused?'PAUSED':'LIVE'});
-document.querySelector('#resetButton').addEventListener('click',resetSimulation);
-document.querySelector('#randomizeButton').addEventListener('click',()=>{controlsEl.querySelectorAll('input[type="range"]').forEach(input=>{const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;input.value=Math.round((min+Math.random()*(max-min))/step)*step;input.dispatchEvent(new Event('input',{bubbles:true}))})});
-document.querySelector('#fullscreenButton').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.querySelector('.stage-panel').requestFullscreen();else await document.exitFullscreen();resize()}catch(error){console.warn('Fullscreen unavailable',error)}});
-canvas.addEventListener('pointerdown',event=>{if(scene!=='blackhole')return;const rect=canvas.getBoundingClientRect(),cx=w/2,cy=h/2,x=event.clientX-rect.left-cx,y=(event.clientY-rect.top-cy)/.43;const angle=Math.atan2(y,x),r=Math.max(65,Math.hypot(x,y));matter.push({x:Math.cos(angle)*r,y:Math.sin(angle)*r,vx:-Math.sin(angle)*1.5,vy:Math.cos(angle)*1.5,size:2,hue:.2})});
-window.addEventListener('resize',()=>{resize();if(scene==='blackhole'||scene==='particles')seedMatter(scene==='particles'?param('particleCount',140):230)});
-resize();renderScene('blackhole');requestAnimationFrame(render);
+let scene='blackhole',paused=false,w=0,h=0,dpr=1,frame=0,lastStamp=0,fpsFrames=0,fpsStart=performance.now();
+let matter=[],orbitAngle=0,projectileTime=0,trail=[],planet=null,planetTrail=[],captured=false,neutrons=[],neutronClock=0,generation=0;
+function param(key,fallback){const el=controlsEl.querySelector(`[data-key="${key}"]`);return el?Number(el.value):fallback}
+function resize(){const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);w=Math.max(1,rect.width);h=Math.max(1,rect.height);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function addControl([label,key,value,min,max,step,unit]){const row=document.createElement('div');row.className='control';row.innerHTML=`<div class="control-top"><label for="param-${key}">${label}</label><output>${value}${unit?` ${unit}`:''}</output></div><input id="param-${key}" type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${value}">`;const input=row.querySelector('input');const update=()=>{input.style.setProperty('--fill',`${(Number(input.value)-min)/(max-min)*100}%`);row.querySelector('output').textContent=`${input.value}${unit?` ${unit}`:''}`;updateTelemetry()};input.addEventListener('input',update);update();controlsEl.appendChild(row)}
+function renderTelemetry(){if(scene!=='blackhole'){telemetryEl.hidden=true;telemetryEl.replaceChildren();return}telemetryEl.hidden=false;telemetryEl.innerHTML=`<h3>LIVE TELEMETRY <span class="idealized">IDEALIZED</span></h3><div class="telemetry-row"><span>Schwarzschild radius</span><strong id="rsValue"></strong></div><div class="telemetry-row"><span>Photon sphere radius</span><strong id="photonValue"></strong></div><p class="telemetry-note">Approximate non-rotating model. Spin is visual only.</p>`;updateTelemetry()}
+function updateTelemetry(){if(scene!=='blackhole')return;const mass=param('mass',12),rs=2.95325008*mass;const a=document.querySelector('#rsValue'),b=document.querySelector('#photonValue');if(a)a.textContent=`${rs.toFixed(2)} km`;if(b)b.textContent=`${(1.5*rs).toFixed(2)} km`}
+function resetSimulation(){frame=0;orbitAngle=0;projectileTime=0;trail=[];planetTrail=[];captured=false;generation=0;neutrons=[];neutronClock=0;if(['blackhole','fusion','particles'].includes(scene))seedMatter(scene==='particles'?param('particleCount',140):230);if(scene==='criticality')seedNeutrons()}
+function renderScene(key,reset=true){scene=scenes[key]?key:'blackhole';select.value=scene;const cfg=scenes[scene];titleEl.textContent=cfg.title;objectNameEl.textContent=cfg.title;objectDescriptionEl.textContent=cfg.description;controlsEl.replaceChildren();cfg.controls.forEach(addControl);learnView.innerHTML=cfg.learn;renderTelemetry();document.querySelectorAll('.history-item').forEach(b=>b.classList.toggle('active',b.dataset.scene===scene));document.querySelector('#addPlanetButton').hidden=scene!=='blackhole';if(reset)resetSimulation()}
+function setTab(tab){const learning=tab==='learn';controlsView.hidden=learning;learnView.hidden=!learning;document.querySelector('#controlsTab').classList.toggle('active',!learning);document.querySelector('#learnTab').classList.toggle('active',learning);document.querySelector('#controlsTab').setAttribute('aria-selected',String(!learning));document.querySelector('#learnTab').setAttribute('aria-selected',String(learning))}
+function seedMatter(count=230){matter=[];for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=58+Math.random()*Math.max(80,Math.min(w,h)*.42);matter.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.4,vx:-Math.sin(a)*(.35+Math.random()*.55),vy:Math.cos(a)*(.35+Math.random()*.55),size:.6+Math.random()*1.7,hue:Math.random()})}}
+function seedNeutrons(){neutrons=Array.from({length:param('neutronSeed',12)},()=>({x:w*.5+(Math.random()-.5)*70,y:h*.53+(Math.random()-.5)*70,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,age:0}))}
+function addPlanet(){if(scene!=='blackhole')renderScene('blackhole');const r=param('startDistance',145),mu=(420+param('mass',12)*35)*(param('gravity',70)/70);planet={x:r,y:0,vx:0,vy:Math.sqrt(mu/r)*(param('planetSpeed',100)/100),age:0};planetTrail=[];captured=false;objectDescriptionEl.textContent='Planet launched. Adjust orbital speed or drag to see if it stays in orbit or falls in.';addChatMessage('assistant','Planet added to the black-hole scene. Its starting velocity is set near circular orbit. Lower Orbital speed or increase Orbital drag to make it spiral inward; raise speed to test an escape trajectory.')}
+function addChatMessage(role,text,slides=[]){const item=document.createElement('article');item.className=`chat-message ${role}`;const avatar=document.createElement('span');avatar.className='message-avatar';avatar.textContent=role==='assistant'?'✦':'You';const body=document.createElement('div');const name=document.createElement('b');name.textContent=role==='assistant'?'Inferno · local tutor':'You';const p=document.createElement('p');p.textContent=text;body.append(name,p);if(slides.length){const cards=document.createElement('div');cards.className='slide-strip';slides.forEach((slide,index)=>{const card=document.createElement('button');card.type='button';card.className='slide-card';card.innerHTML=`<span>STEP ${index+1}</span><b></b><small></small>`;card.querySelector('b').textContent=slide.title;card.querySelector('small').textContent=slide.text;card.addEventListener('click',()=>{document.querySelectorAll('.slide-card').forEach(c=>c.classList.remove('selected'));card.classList.add('selected');if(slide.scene&&scenes[slide.scene])renderScene(slide.scene)});cards.append(card)});body.append(cards)}item.append(avatar,body);chatLog.append(item);chatLog.scrollTop=chatLog.scrollHeight}
+function teach(prompt){const q=prompt.toLowerCase();if(/\b(pi|π|circle|circumference)\b/.test(q)){const slides=[{title:'Radius and diameter',text:'Diameter is twice the radius.',scene:'pi'},{title:'Roll one full turn',text:'The distance rolled is the circumference.',scene:'pi'},{title:'Compare C with d',text:'Circumference ÷ diameter is always π.',scene:'pi'}];renderScene('pi');return{text:'Pi (π) is the constant ratio of a circle’s circumference to its diameter: C ÷ d = π, about 3.14159. I opened a rolling-circle model: change the radius, roll it, and increase polygon sides to see an approximation converge toward π.',slides}}if(/critical|nuclear reactor|chain reaction|fission/.test(q)){const slides=[{title:'Neutrons cause fission',text:'A fission can release neutrons that may trigger later fissions.',scene:'criticality'},{title:'k below one',text:'The chain tends to shrink (subcritical).',scene:'criticality'},{title:'k equals one',text:'One neutron generation replaces the previous one on average: critical.',scene:'criticality'},{title:'k above one',text:'The chain grows in this simplified model (supercritical).',scene:'criticality'}];renderScene('criticality');return{text:'A reactor is critical when the effective multiplication factor kₑff is about 1: each fission generation produces, on average, enough neutrons to sustain the next generation. Control systems adjust neutron absorption and leakage to keep operation stable. I opened a conceptual generation model; it is not a reactor simulator or safety tool.',slides}}return null}
+function handlePrompt(raw){const text=raw.trim();if(!text)return;addChatMessage('user',text);const q=text.toLowerCase();if(/\b(add|spawn|put|send|drop|throw|insert)\b/.test(q)&&/\bplanet\b/.test(q)&&scene==='blackhole'){addPlanet();return}if(/\b(add|spawn|put|send|drop|throw|insert)\b/.test(q)&&/\bplanet\b/.test(q)&&/black hole|blackhole|horizon/.test(q)){renderScene('blackhole');addPlanet();return}const lesson=teach(text);if(lesson){addChatMessage('assistant',lesson.text,lesson.slides);setTab('learn');return}let key=null;if(/projectile|cannon|trajectory/.test(q))key='projectile';else if(/orbit|planet|solar|satellite|moon/.test(q))key='orbital';else if(/airfoil|wing|lift|aerodynamic/.test(q))key='airfoil';else if(/fusion|tokamak|plasma/.test(q))key='fusion';else if(/pendulum|swing/.test(q))key='pendulum';else if(/particle|atom|electron|quantum/.test(q))key='particles';else if(/black hole|blackhole|singularity|accretion/.test(q))key='blackhole';if(key){renderScene(key);addChatMessage('assistant',`Built the ${scenes[key].title} interactive model. Use the Controls tab to change its parameters and Learn / Slides for the concept notes.`);setTab('controls');return}addChatMessage('assistant','I can answer my built-in lessons on pi and reactor criticality, and build the physics models listed in the Simulation menu. This demo uses a small local topic matcher, not a connected language model, so I may not understand open-ended questions yet.');}
+function bg(){ctx.fillStyle='#07080d';ctx.fillRect(0,0,w,h);for(let i=0;i<90;i++){ctx.fillStyle=`rgba(210,220,255,${.18+((Math.sin(frame*.018+i)+1)*.1)})`;ctx.fillRect(i*157.31%w,i*i*19.73%h,i%9===0?1.5:1,1)}}
+function respawn(p){const a=Math.random()*Math.PI*2,r=Math.max(w,h)*(.35+Math.random()*.2);p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.42;p.vx=-Math.sin(a)*(.5+Math.random()*.7);p.vy=Math.cos(a)*(.5+Math.random()*.7)}
+function drawBlackHole(dt){bg();const cx=w/2,cy=h/2,mass=param('mass',12),gravity=param('gravity',70)/70,speed=param('speed',1),glow=param('glow',75)/100,spin=param('spin',4),horizon=22+mass*1.05,mu=(.045+mass*.006)*gravity;matter.forEach(p=>{const r=Math.sqrt(p.x*p.x+p.y*p.y+120),a=mu/(r*r);p.vx-=p.x/r*a*dt*60*speed;p.vy-=p.y/r*a*dt*60*speed;p.x+=p.vx*dt*60*speed;p.y+=p.vy*dt*60*speed;const radius=Math.hypot(p.x,p.y);if(radius<horizon||radius>Math.max(w,h)*.85){respawn(p);return}const hue=24+Math.round(p.hue*27);ctx.beginPath();ctx.arc(cx+p.x,cy+p.y*.43,p.size,0,Math.PI*2);ctx.fillStyle=`hsla(${hue},100%,${58+p.hue*25}%,${Math.max(.18,1-radius/(Math.max(w,h)*.9))})`;ctx.shadowColor=`hsla(${hue},100%,60%,${glow})`;ctx.shadowBlur=3+glow*9;ctx.fill();ctx.shadowBlur=0});ctx.save();ctx.translate(cx,cy);ctx.rotate(frame*.0015*spin);for(let b=0;b<10;b++){const rx=horizon*(1.55+b*.19);ctx.beginPath();ctx.ellipse(0,0,rx,rx*.37,0,Math.PI*.08,Math.PI*1.9);ctx.strokeStyle=`rgba(255,${105+b*10},${35+b*7},${glow*(.025+b*.004)})`;ctx.lineWidth=2+glow*3;ctx.shadowBlur=12*glow;ctx.shadowColor='#ff743c';ctx.stroke()}ctx.restore();ctx.shadowBlur=0;const halo=ctx.createRadialGradient(cx,cy,horizon*.8,cx,cy,horizon*2.7);halo.addColorStop(0,'#000');halo.addColorStop(.52,'#000');halo.addColorStop(.64,`rgba(255,144,61,${glow*.52})`);halo.addColorStop(.75,'rgba(255,92,35,.1)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.beginPath();ctx.arc(cx,cy,horizon*2.7,0,Math.PI*2);ctx.fillStyle=halo;ctx.fill();ctx.beginPath();ctx.arc(cx,cy,horizon,0,Math.PI*2);ctx.fillStyle='#010102';ctx.fill();ctx.strokeStyle=`rgba(255,183,116,${glow*.88})`;ctx.lineWidth=1.5;ctx.shadowBlur=20*glow;ctx.shadowColor='#ff8b49';ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.62)';ctx.font='11px system-ui';ctx.fillText('EVENT HORIZON · schematic',cx+horizon+12,cy-horizon-6);if(planet)drawPlanet(dt,cx,cy,horizon,mu)}
+function drawPlanet(dt,cx,cy,horizon,mu){if(captured){ctx.fillStyle='#ffad64';ctx.font='bold 14px system-ui';ctx.fillText('PLANET CAPTURED — RESET OR CHANGE ORBITAL SPEED',16,52);return}const step=dt*60;const r=Math.hypot(planet.x,planet.y)||1;const g=mu/(r*r+80);planet.vx-=planet.x/r*g*step;planet.vy-=planet.y/r*g*step;const drag=param('planetDrag',0)/100;const damping=Math.max(0,1-drag*.0008*step);planet.vx*=damping;planet.vy*=damping;planet.x+=planet.vx*step;planet.y+=planet.vy*step;planet.age+=dt;const radius=Math.hypot(planet.x,planet.y);planetTrail.push([cx+planet.x,cy+planet.y*.43]);if(planetTrail.length>180)planetTrail.shift();for(let i=1;i<planetTrail.length;i++){ctx.beginPath();ctx.moveTo(...planetTrail[i-1]);ctx.lineTo(...planetTrail[i]);ctx.strokeStyle=`rgba(105,190,255,${i/planetTrail.length*.7})`;ctx.lineWidth=1.5;ctx.stroke()}if(radius<horizon+5){captured=true;objectDescriptionEl.textContent='Planet crossed the event horizon in this simplified model. Press reset or add another.';addChatMessage('assistant','The test planet crossed the model event-horizon boundary and was captured. This simplified 2D model is illustrative, not a physical prediction for a real planet.')}else if(radius>Math.max(w,h)*.7){captured=true;objectDescriptionEl.textContent='Planet escaped the visible scene. Increase gravity or lower its speed to capture it.';addChatMessage('assistant','The planet escaped the visible simulation area rather than being captured. Try reducing Orbital speed or increasing Orbital drag.')}const planetSize=5+param('planetMass',1)*1.5;const px=cx+planet.x,py=cy+planet.y*.43;const grad=ctx.createRadialGradient(px-planetSize*.3,py-planetSize*.3,1,px,py,planetSize*1.6);grad.addColorStop(0,'#e5f7ff');grad.addColorStop(.35,'#6dcaff');grad.addColorStop(1,'#14518a');ctx.beginPath();ctx.arc(px,py,planetSize,0,Math.PI*2);ctx.fillStyle=grad;ctx.shadowColor='#64c7ff';ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b9e8ff';ctx.font='11px system-ui';ctx.fillText('TEST PLANET',px+12,py-12)}
+function drawProjectile(dt){bg();const v=param('launchSpeed',45),deg=param('launchAngle',45),g=param('projectileGravity',9.8),drag=param('drag',0)/100,a=deg*Math.PI/180,T=2*v*Math.sin(a)/g,range=v*Math.cos(a)*T,height=v*v*Math.sin(a)**2/(2*g),scale=Math.min((w-100)/Math.max(range,1),(h-110)/Math.max(height,1)),ox=48,oy=h-48;ctx.strokeStyle='rgba(190,200,220,.13)';for(let x=ox;x<w;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=oy;y>0;y-=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle='rgba(255,131,75,.8)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=120;i++){const t=T*i/120,x=ox+v*Math.cos(a)*t*scale,y=oy-(v*Math.sin(a)*t-.5*g*t*t)*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();projectileTime+=dt*(1-drag*.65);if(projectileTime>T)projectileTime=0;const t=projectileTime,x=ox+v*Math.cos(a)*t*scale,y=oy-(v*Math.sin(a)*t-.5*g*t*t)*scale;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#ffc06b';ctx.shadowBlur=18;ctx.shadowColor='#ff6b39';ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#c9cad2';ctx.font='12px system-ui';ctx.fillText(`Ideal range: ${range.toFixed(1)} m`,16,24)}
+function drawOrbital(dt){bg();const cx=w/2,cy=h/2,r=Math.min(param('orbitRadius',120),Math.min(w,h)*.39),mass=param('orbitMass',100)/100,speed=param('orbitSpeed',100)/100,gravity=param('orbitGravity',100)/100;orbitAngle+=dt*60*.025*speed*Math.sqrt(Math.max(.15,mass*gravity));ctx.beginPath();ctx.ellipse(cx,cy,r,r*.66,0,0,Math.PI*2);ctx.strokeStyle='rgba(150,170,205,.27)';ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(cx,cy,20+mass*.08,0,Math.PI*2);ctx.fillStyle='#ffc16a';ctx.shadowColor='#ff8f3c';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;const x=cx+Math.cos(orbitAngle)*r,y=cy+Math.sin(orbitAngle)*r*.66;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle='#80caff';ctx.shadowColor='#58aaff';ctx.shadowBlur=15;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#bbb';ctx.font='12px system-ui';ctx.fillText('Change orbital speed to compare bound and escaping motion',16,24)}
+function drawPi(dt){bg();const r=param('piRadius',72),sides=Math.round(param('piSides',8)),roll=param('piRoll',1),digits=Math.round(param('piDigits',6)),cx=Math.min(w*.38,Math.max(r+25,w*.28)),cy=h*.46;const angle=frame*.018*roll,ground=cy+r+24;ctx.strokeStyle='rgba(205,215,235,.45)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,ground);ctx.lineTo(w-18,ground);ctx.stroke();const x=cx+((angle*r)%(Math.max(1,w-cx-r-30)));ctx.save();ctx.translate(x,cy);ctx.rotate(angle);ctx.beginPath();for(let i=0;i<=sides;i++){const a=i/sides*Math.PI*2;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.strokeStyle='#ffb15a';ctx.lineWidth=2;ctx.shadowColor='#ff8a3d';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r,0);ctx.strokeStyle='#78c9ff';ctx.stroke();ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.restore();const ratio=sides*Math.sin(Math.PI/sides)/2;ctx.fillStyle='#ddd';ctx.font='13px system-ui';ctx.fillText(`Circle rolls one turn = 2πr ≈ ${(2*Math.PI*r).toFixed(1)} px`,18,24);ctx.fillText(`Polygon perimeter ÷ diameter ≈ ${ratio.toFixed(digits)}   |   π ≈ ${Math.PI.toFixed(digits)}`,18,46);ctx.fillStyle='#78c9ff';ctx.fillText('Radius',x+Math.cos(angle)*r*.5,cy+Math.sin(angle)*r*.5-8)}
+function drawCriticality(dt){bg();neutronClock+=dt*param('generationSpeed',1);if(neutronClock>.85){neutronClock=0;generation++;const k=param('keff',1),next=Math.max(0,Math.min(120,Math.round(neutrons.length*k)));neutrons=Array.from({length:next},()=>({x:w*.5+(Math.random()-.5)*Math.min(w*.6,180),y:h*.55+(Math.random()-.5)*Math.min(h*.45,120),vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,age:0}))}neutrons.forEach(n=>{n.age+=dt;n.x+=n.vx*dt*24;n.y+=n.vy*dt*24;ctx.beginPath();ctx.arc(n.x,n.y,3.5,0,Math.PI*2);ctx.fillStyle='#73caff';ctx.shadowColor='#54baff';ctx.shadowBlur=10;ctx.fill()});ctx.shadowBlur=0;const k=param('keff',1);ctx.fillStyle='#eee';ctx.font='bold 15px system-ui';ctx.fillText(`kₑff = ${k.toFixed(2)} · generation ${generation}`,18,26);ctx.font='13px system-ui';ctx.fillStyle=k<.995?'#ffbb72':k>1.005?'#ff7777':'#6fe1a2';ctx.fillText(k<.995?'SUBCRITICAL · tends to decrease':k>1.005?'SUPERCRITICAL · tends to increase':'CRITICAL · steady on average',18,49);ctx.fillStyle='#999';ctx.fillText(`Neutrons in generation: ${neutrons.length} (capped visual count)`,18,72)}
+function drawAirfoil(){bg();const angle=param('angleAttack',8),speed=param('airSpeed',45),density=param('airDensity',1.225),area=param('wingArea',12),cx=w*.52,cy=h*.53,tilt=Math.atan(angle/38),cl=Math.max(-.15,Math.min(1.5,.18+angle*.075)),lift=.5*density*speed*speed*area*cl;ctx.save();ctx.translate(cx,cy);ctx.rotate(-tilt);for(let i=-5;i<=5;i++){const y=i*25;ctx.beginPath();ctx.moveTo(-w*.43,y);ctx.bezierCurveTo(-w*.2,y-17,w*.12,y-17,w*.43,y);ctx.strokeStyle=`rgba(92,174,255,${.18+Math.min(speed/180,.35)})`;ctx.stroke();ctx.beginPath();ctx.arc(-w*.32+(frame*speed*.18+i*47)%(w*.64),y+Math.sin(frame*.035+i)*5,2,0,Math.PI*2);ctx.fillStyle='rgba(137,207,255,.8)';ctx.fill()}ctx.beginPath();ctx.moveTo(-90,0);ctx.quadraticCurveTo(10,-22,105,-2);ctx.quadraticCurveTo(22,9,-90,0);ctx.closePath();ctx.fillStyle='#ff9a55';ctx.shadowBlur=24;ctx.shadowColor='#ff673f';ctx.fill();ctx.restore();ctx.shadowBlur=0;ctx.fillStyle='#ffb15a';ctx.font='12px system-ui';ctx.fillText(`Approx. lift: ${Math.round(lift).toLocaleString()} N`,16,24)}
+function drawFusion(dt){ctx.fillStyle='#050910';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2,mag=param('magnetism',70)/100,speed=param('speed',2),glow=param('glow',80)/100;ctx.save();ctx.translate(cx,cy);for(let ring=0;ring<7;ring++){ctx.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,rx=90+ring*8+Math.sin(a*3+frame*.025*speed)*12*mag,ry=38+ring*5,x=Math.cos(a)*rx,y=Math.sin(a)*ry;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=`rgba(77,156,255,${.12+glow*.19})`;ctx.stroke()}matter.forEach((p,i)=>{const a=Math.atan2(p.y,p.x)+dt*speed*(.012+i%3*.002),r=Math.hypot(p.x,p.y);p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.45;ctx.fillStyle=i%8?'rgba(75,190,255,.7)':'rgba(255,225,155,.95)';ctx.beginPath();ctx.arc(p.x,p.y,p.size+1,0,Math.PI*2);ctx.fill()});const g=ctx.createRadialGradient(0,0,2,0,0,70);g.addColorStop(0,'#fff5ce');g.addColorStop(.25,'#ffb45c');g.addColorStop(1,'rgba(255,88,45,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,70,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawPendulum(){ctx.fillStyle='#08090d';ctx.fillRect(0,0,w,h);const g=param('pendulumGravity',9.8),l1=param('length1',120),l2=param('length2',100),damp=param('damping',.4),cx=w/2,cy=35,t=frame*.022*Math.sqrt(g/9.8),a1=1.05*Math.sin(t)*Math.exp(-damp*frame*.0005),a2=1.1*Math.sin(t*1.57+1)*Math.exp(-damp*frame*.00025),x1=cx+l1*Math.sin(a1),y1=cy+l1*Math.cos(a1),x2=x1+l2*Math.sin(a2),y2=y1+l2*Math.cos(a2);trail.push([x2,y2]);if(trail.length>60+param('trail',70)*2)trail.shift();for(let i=1;i<trail.length;i++){ctx.beginPath();ctx.moveTo(...trail[i-1]);ctx.lineTo(...trail[i]);ctx.strokeStyle=`rgba(255,100,82,${i/trail.length*.5})`;ctx.stroke()}ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();[[cx,cy,4,'#aaa'],[x1,y1,9,'#eee'],[x2,y2,12,'#ff6250']].forEach(([x,y,r,c])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()})}
+function drawParticles(dt){ctx.fillStyle='rgba(7,7,10,.24)';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2,speed=param('speed',2),pull=param('attraction',50)/100,turb=param('turbulence',35)/100;matter.forEach((p,i)=>{const dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy)||1;p.vx+=dx/d*.018*pull+Math.sin(frame*.02+i)*.035*turb;p.vy+=dy/d*.018*pull+Math.cos(frame*.018+i)*.035*turb;p.vx*=.995;p.vy*=.995;p.x+=p.vx*speed*dt*60;p.y+=p.vy*speed*dt*60;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=i%12?'rgba(190,130,255,.8)':'#ffe6a4';ctx.shadowBlur=8;ctx.shadowColor='#b47aff';ctx.fill()});ctx.shadowBlur=0}
+function render(now){const dt=Math.min(.04,(now-lastStamp)/1000||1/60);lastStamp=now;if(!paused){frame++;if(scene==='blackhole')drawBlackHole(dt);else if(scene==='projectile')drawProjectile(dt);else if(scene==='orbital')drawOrbital(dt);else if(scene==='pi')drawPi(dt);else if(scene==='criticality')drawCriticality(dt);else if(scene==='airfoil')drawAirfoil();else if(scene==='fusion')drawFusion(dt);else if(scene==='pendulum')drawPendulum();else drawParticles(dt)}fpsFrames++;if(now-fpsStart>600){document.querySelector('#fpsCounter').textContent=`${Math.round(fpsFrames*1000/(now-fpsStart))} FPS`;fpsFrames=0;fpsStart=now}requestAnimationFrame(render)}
+select.addEventListener('change',()=>{setTab('controls');renderScene(select.value)});document.querySelectorAll('.history-item').forEach(b=>b.addEventListener('click',()=>{setTab('controls');renderScene(b.dataset.scene)}));document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('#promptInput').value=b.dataset.prompt;document.querySelector('#chatForm').requestSubmit()}));document.querySelector('#chatForm').addEventListener('submit',e=>{e.preventDefault();const input=document.querySelector('#promptInput');handlePrompt(input.value);input.value=''});document.querySelector('#controlsTab').addEventListener('click',()=>setTab('controls'));document.querySelector('#learnTab').addEventListener('click',()=>setTab('learn'));document.querySelector('#newChat').addEventListener('click',()=>{chatLog.replaceChildren();document.querySelector('#promptInput').focus()});document.querySelector('#addPlanetButton').addEventListener('click',addPlanet);document.querySelector('#pauseButton').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'▶':'Ⅱ';e.currentTarget.title=paused?'Resume simulation':'Pause simulation';document.querySelector('#runState').textContent=paused?'PAUSED':'LIVE'});document.querySelector('#resetButton').addEventListener('click',resetSimulation);document.querySelector('#randomizeButton').addEventListener('click',()=>{controlsEl.querySelectorAll('input[type="range"]').forEach(input=>{const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;input.value=Math.round((min+Math.random()*(max-min))/step)*step;input.dispatchEvent(new Event('input',{bubbles:true}))})});document.querySelector('#fullscreenButton').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.querySelector('.stage-panel').requestFullscreen();else await document.exitFullscreen();resize()}catch(error){console.warn('Fullscreen unavailable',error)}});canvas.addEventListener('pointerdown',e=>{if(scene!=='blackhole')return;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left-w/2,y=(e.clientY-rect.top-h/2)/.43,a=Math.atan2(y,x),r=Math.max(65,Math.hypot(x,y));matter.push({x:Math.cos(a)*r,y:Math.sin(a)*r,vx:-Math.sin(a)*1.5,vy:Math.cos(a)*1.5,size:2,hue:.2})});window.addEventListener('resize',()=>{resize();if(['blackhole','particles','fusion'].includes(scene))seedMatter(scene==='particles'?param('particleCount',140):230)});resize();renderScene('blackhole');requestAnimationFrame(render);
