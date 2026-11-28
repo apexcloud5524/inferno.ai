@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Inferno — Physics Playground</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">◈</span><span>INFERNO</span></div>
+      <button class="new-chat" id="newChat"><span>＋</span> New simulation</button>
+      <nav class="history">
+        <p class="history-label">PLAYGROUND</p>
+        <button class="history-item active" data-prompt="Black hole"><span>◉</span> Black hole</button>
+        <button class="history-item" data-prompt="Solar system"><span>●</span> Solar system</button>
+        <button class="history-item" data-prompt="Double pendulum"><span>⌇</span> Double pendulum</button>
+        <button class="history-item" data-prompt="Fusion reactor"><span>✦</span> Fusion reactor</button>
+      </nav>
+      <div class="sidebar-footer"><div class="status-dot"></div><div><strong>Simulation engine</strong><small>Local · Ready</small></div></div>
+    </aside>
+    <section class="workspace">
+      <header class="topbar">
+        <div><p class="eyebrow">ACTIVE EXPERIMENT</p><h1 id="experimentTitle">Black hole</h1></div>
+        <div class="top-actions">
+          <button class="icon-button" id="pauseButton" title="Pause simulation">Ⅱ</button>
+          <button class="icon-button" id="resetButton" title="Reset simulation">↻</button>
+          <button class="icon-button" id="fullscreenButton" title="Fullscreen">⛶</button>
+        </div>
+      </header>
+      <div class="main-grid">
+        <section class="stage-panel">
+          <canvas id="playground" aria-label="Interactive physics simulation"></canvas>
+          <div class="stage-overlay"><span class="live-pill"><i></i> LIVE</span><span class="fps" id="fpsCounter">60 FPS</span></div>
+          <div class="object-info" id="objectInfo"><strong>Black hole</strong><span>Interactive visualization</span></div>
+        </section>
+        <aside class="controls-panel">
+          <div class="controls-heading"><div><p class="eyebrow">PARAMETERS</p><h2>Controls</h2></div><button class="small-button" id="randomizeButton">Randomize</button></div>
+          <div id="controls" class="controls"></div>
+        </aside>
+      </div>
+      <section class="chat-bar">
+        <div class="prompt-chips">
+          <button data-prompt="Create a solar system">Solar system</button>
+          <button data-prompt="Create a fusion reactor">Fusion reactor</button>
+          <button data-prompt="Create a pendulum">Pendulum</button>
+          <button data-prompt="Create a black hole">Black hole</button>
+        </div>
+        <form id="chatForm"><div class="chat-input-wrap"><span class="spark">✦</span><input id="promptInput" autocomplete="off" placeholder="Ask Inferno to create any physics object..." /><button type="submit" class="send-button" aria-label="Create object">➤</button></div></form>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
