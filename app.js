@@ -185,7 +185,6 @@ function animate(now) {
 }
 
 const form=document.getElementById('chatForm'),input=document.getElementById('promptInput');
-form.addEventListener('submit',e=>{e.prevent.preventDefault;});
 form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim()){parsePrompt(input.value.trim());input.value=''}});
 document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>parsePrompt(btn.dataset.prompt)));
 document.getElementById('newChat').addEventListener('click',()=>{input.value='';input.focus();});
