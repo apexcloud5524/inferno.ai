@@ -4,65 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Inferno — an interactive physics sandbox with a small browser AI tutor.">
+  <meta name="description" content="Inferno is an interactive physics sandbox with a local browser AI tutor.">
   <title>Inferno — Physics Playground</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Inferno home"><span class="brand-mark">◈</span><span>INFERNO</span></a>
-      <button class="new-chat" id="newChat" type="button"><span>＋</span> New experiment</button>
-      <div class="sidebar-label">PLAYGROUND</div>
-      <nav class="history" aria-label="Quick simulations">
-        <button class="history-item active" data-scene="blackhole"><span>◉</span> Black hole</button>
-        <button class="history-item" data-scene="projectile"><span>↗</span> Projectile motion</button>
-        <button class="history-item" data-scene="orbital"><span>◎</span> Orbital mechanics</button>
-        <button class="history-item" data-scene="pi"><span>π</span> Pi & circles</button>
-        <button class="history-item" data-scene="criticality"><span>⚛</span> Reactor criticality</button>
-        <button class="history-item" data-scene="airfoil"><span>≋</span> Airfoil lift</button>
-        <button class="history-item" data-scene="fusion"><span>✦</span> Fusion reactor</button>
-        <button class="history-item" data-scene="pendulum"><span>⌇</span> Double pendulum</button>
-        <button class="history-item" data-scene="sandbox"><span>✣</span> Physics sandbox</button>
-      </nav>
-      <div class="sidebar-footer"><i class="status-dot"></i><div><strong>Local AI model</strong><small>SmolLM2 · runs in browser</small></div></div>
+  <main class="app-layout">
+    <aside class="chat-sidebar">
+      <a class="brand" href="#"><span class="brand-icon">◈</span> INFERNO</a>
+      <button id="newChat" class="new-chat">＋ <span>New experiment</span></button>
+      <div class="sidebar-label">YOUR EXPERIMENTS</div>
+      <nav id="historyList" class="history-list" aria-label="Saved experiments"></nav>
+      <div class="model-card"><span class="status-dot"></span><div><b>Browser AI</b><small id="modelStatus">Ready to load small model</small></div></div>
     </aside>
-    <section class="workspace">
+
+    <section class="main-area">
       <header class="topbar">
-        <div class="title-area"><p class="eyebrow">PHYSICS PLAYGROUND</p><h1 id="experimentTitle">Black hole accretion</h1></div>
-        <label class="selector-label" for="sceneSelect">SIMULATION
-          <select id="sceneSelect">
-            <option value="blackhole">Black hole accretion</option><option value="projectile">Projectile motion</option><option value="orbital">Orbital mechanics</option><option value="pi">Pi & rolling circle</option><option value="criticality">Reactor criticality</option><option value="airfoil">Airfoil lift</option><option value="fusion">Fusion reactor</option><option value="pendulum">Double pendulum</option><option value="particles">Particle field</option><option value="sandbox">Physics sandbox</option>
-          </select>
-        </label>
-        <div class="top-actions"><button class="icon-button" id="pauseButton" type="button" title="Pause simulation" aria-label="Pause simulation">Ⅱ</button><button class="icon-button" id="resetButton" type="button" title="Reset simulation" aria-label="Reset simulation">↻</button><button class="icon-button" id="fullscreenButton" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button></div>
+        <div class="experiment-title"><span class="eyebrow">INTERACTIVE EXPERIMENT</span><h1 id="experimentTitle">Black hole playground</h1></div>
+        <label class="scene-picker"><span>SCENE</span><select id="sceneSelect" aria-label="Choose a simulation"><option value="blackhole">Black hole</option><option value="solar">Solar system</option><option value="sandbox">Gravity sandbox</option><option value="projectile">Projectile motion</option><option value="pendulum">Double pendulum</option><option value="pi">Rolling circle / pi</option><option value="fusion">Fusion plasma</option></select></label>
+        <div class="top-actions"><button id="pauseButton" class="icon-btn" title="Pause">Ⅱ</button><button id="resetButton" class="icon-btn" title="Reset">↻</button><button id="fullscreenButton" class="icon-btn" title="Fullscreen">⛶</button></div>
       </header>
-      <div class="main-grid">
-        <section class="stage-panel" aria-label="Simulation stage">
-          <canvas id="playground" aria-label="Live physics simulation"></canvas>
-          <div class="stage-overlay"><span class="live-pill"><i></i><span id="runState">LIVE</span></span><span class="fps" id="fpsCounter">— FPS</span></div>
-          <div class="canvas-watermark">APEX PHYSICS · V1</div>
-          <div class="object-info"><strong id="objectName">Black hole accretion</strong><span id="objectDescription">Matter spirals inward under gravity. Ask to add a planet.</span></div>
-        </section>
-        <aside class="controls-panel">
-          <div class="panel-tabs" role="tablist" aria-label="Simulation information"><button class="panel-tab active" id="controlsTab" role="tab" aria-selected="true" type="button">Controls</button><button class="panel-tab" id="learnTab" role="tab" aria-selected="false" type="button">Learn / Slides</button></div>
-          <section id="controlsView" role="tabpanel">
-            <div class="controls-heading"><div><p class="eyebrow">ADJUST THE MODEL</p><h2>Parameters</h2></div><div class="control-actions"><button class="small-button" id="addPlanetButton" type="button">＋ Planet</button><button class="small-button" id="randomizeButton" type="button">Randomize</button></div></div>
-            <div id="controls" class="controls"></div><section id="telemetry" class="telemetry"></section>
-          </section>
-          <section id="learnView" class="learn-view" role="tabpanel" hidden></section>
-        </aside>
-      </div>
-      <section class="chat-bar" aria-label="Tutor chat">
-        <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message assistant"><span class="message-avatar">✦</span><div><b>Inferno · browser AI</b><p>Ask a physics question or describe what to build. Switch to Physics sandbox to add, drag, and collide objects.</p></div></div></div>
-        <div class="prompt-chips"><button data-prompt="Explain pi to me">Explain pi</button><button data-prompt="How does a nuclear reactor stay critical?">Reactor criticality</button><button data-prompt="Add a planet to this black hole">Add a planet</button><button data-prompt="Open the physics sandbox">Sandbox</button></div>
-        <form id="chatForm"><div class="chat-input-wrap"><span class="spark">✦</span><input id="promptInput" autocomplete="off" placeholder="Ask a question or describe an object to build…" aria-label="Ask Inferno"><button type="submit" class="send-button" aria-label="Send to Inferno">➤</button></div></form>
-        <p id="modelStatus" class="local-note">SmolLM2 loads on first message · browser needs internet for initial download</p>
+
+      <section class="stage" id="stage">
+        <canvas id="playground" aria-label="Interactive physics simulation"></canvas>
+        <div class="stage-badges"><span class="live-tag"><i></i><span id="runState">LIVE</span></span><span id="fpsCounter" class="fps-tag">— FPS</span></div>
+        <div id="stageTools" class="stage-tools"><button data-place="planet" class="tool-active">＋ Planet</button><button data-place="star">＋ Star</button><button data-place="asteroid">＋ Asteroid</button><button data-place="select">↖ Move</button></div>
+        <div class="canvas-mark">APEX PHYSICS · PLAYGROUND</div>
+        <div class="stage-caption"><b id="sceneCaption">Black hole</b><span id="sceneHelp">Add a planet, then watch its path. Click the canvas to place it; drag it to alter its motion.</span></div>
+      </section>
+
+      <section class="chat-panel">
+        <div class="chat-head"><div><b>Inferno</b><span>Ask, build, experiment</span></div><span class="local-badge">LOCAL AI</span></div>
+        <div id="chatLog" class="chat-log" aria-live="polite"><article class="message assistant"><div class="avatar">✦</div><div class="message-content"><b>Inferno</b><p>Describe a scenario or ask a question. I’ll open a matching simulation when possible. Try “A planet falling into a black hole” or “Explain pi”.</p></div></article></div>
+        <div class="prompt-suggestions"><button data-prompt="Add a planet to this black hole">＋ Add planet</button><button data-prompt="Make a solar system">Solar system</button><button data-prompt="Explain pi with a rolling circle">Explain pi</button></div>
+        <form id="chatForm" class="chat-form"><input id="promptInput" autocomplete="off" placeholder="Describe a scene or ask Inferno…" aria-label="Message Inferno"><button type="submit" aria-label="Send message">➤</button></form>
+        <small class="chat-disclaimer">Small model runs in your browser after its first download. Answers and physics are educational approximations.</small>
       </section>
     </section>
+
+    <aside class="inspector">
+      <div class="inspector-tabs" role="tablist"><button id="controlsTab" class="tab active" role="tab">Controls</button><button id="learnTab" class="tab" role="tab">Learn / Slides</button></div>
+      <section id="controlsView" class="inspector-view"><div class="inspector-heading"><div><span class="eyebrow">TUNE THE SCENE</span><h2>Parameters</h2></div><button id="randomizeButton" class="subtle-btn">Randomize</button></div><div id="controls" class="controls"></div><div id="telemetry" class="telemetry"></div><div class="object-actions"><button id="addPlanetButton">＋ Add planet</button><button id="addObjectButton">＋ Add selected object</button></div><p class="inspector-note">Use the canvas tools to place bodies. Drag a body and release to give it a push.</p></section>
+      <section id="learnView" class="inspector-view learn-view" role="tabpanel" hidden><span class="eyebrow">CONCEPT NOTES</span><div id="lessonContent"></div></section>
+    </aside>
   </main>
   <script src="app.js"></script>
-  <script src="sandbox.js"></script>
   <script src="model.js"></script>
 </body>
 </html>

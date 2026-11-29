@@ -1,16 +1,26 @@
 (() => {
-  const form=document.querySelector('#chatForm'),input=document.querySelector('#promptInput'),log=document.querySelector('#chatLog'),status=document.querySelector('#modelStatus');
-  if(!form||!input||!log||!status)return;
-  const style=document.createElement('style');style.textContent='#modelStatus{min-height:12px}.chat-message p{white-space:pre-wrap}.chat-message.pending p{color:#ffbd80}.chat-message.error p{color:#ff9187}.send-button:disabled{opacity:.55;cursor:wait}';document.head.append(style);
-  let pipelinePromise,busy=false;
-  function message(role,text,extra=''){const item=document.createElement('article');item.className=`chat-message ${role} ${extra}`.trim();const icon=document.createElement('span');icon.className='message-avatar';icon.textContent=role==='assistant'?'✦':'You';const body=document.createElement('div');const name=document.createElement('b');name.textContent=role==='assistant'?'Inferno · SmolLM2':'You';const p=document.createElement('p');p.textContent=text;body.append(name,p);item.append(icon,body);log.append(item);log.scrollTop=log.scrollHeight;return p;}
-  function route(text){const q=text.toLowerCase(),sel=document.querySelector('#sceneSelect');if(!sel)return;
-    if(/\b(add|spawn|put|send|drop|throw|insert)\b/.test(q)&&/\bplanet\b/.test(q)&&/black.?hole|horizon/.test(q)){document.querySelector('#addPlanetButton')?.click();return;}
-    if(/physics sandbox|open sandbox|playground sandbox|sandbox mode|add a planet anywhere/.test(q)){window.infernoSandbox?.open();return;}
-    if(/\b(add|spawn|put|place|create)\b/.test(q)&&/\bplanet\b/.test(q)&&!(/black.?hole|horizon/.test(q))){window.infernoSandbox?.open();setTimeout(()=>window.infernoSandbox?.add('planet'),0);return;}
-    let key=null;if(/\b(pi|circle|circumference)\b/.test(q))key='pi';else if(/critical|nuclear reactor|chain reaction|fission/.test(q))key='criticality';else if(/projectile|cannon|trajectory/.test(q))key='projectile';else if(/airfoil|wing|lift|aerodynamic/.test(q))key='airfoil';else if(/fusion|tokamak|plasma/.test(q))key='fusion';else if(/pendulum|swing/.test(q))key='pendulum';else if(/particle|atom|electron|quantum/.test(q))key='particles';else if(/orbit|planet|solar|satellite|moon/.test(q))key='orbital';else if(/black.?hole|singularity|accretion/.test(q))key='blackhole';if(key&&sel.value!==key){sel.value=key;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+  const status=document.querySelector('#modelStatus');
+  let generatorPromise;
+  async function getGenerator(){
+    if(!generatorPromise){
+      if(status)status.textContent='Downloading small model on first question…';
+      generatorPromise=(async()=>{
+        const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+        const options={dtype:'q4f16',progress_callback:p=>{if(!status)return;if(p?.status==='progress'&&Number.isFinite(p.progress))status.textContent=`Downloading model ${Math.round(p.progress)}%`;else if(p?.status)status.textContent=`Preparing AI: ${p.status}`}};
+        if(navigator.gpu)options.device='webgpu';
+        try{return await pipeline('text-generation','onnx-community/SmolLM2-360M-ONNX',options)}
+        catch(error){if(!options.device)throw error;delete options.device;status.textContent='WebGPU failed; retrying CPU/WASM (slower)…';return pipeline('text-generation','onnx-community/SmolLM2-360M-ONNX',options)}
+      })().catch(error=>{generatorPromise=null;throw error});
+    }
+    return generatorPromise;
   }
-  async function getPipeline(){if(!pipelinePromise){status.textContent='Loading SmolLM2-360M… first download may take a few minutes.';pipelinePromise=(async()=>{const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');const model='onnx-community/SmolLM2-360M-ONNX';const opts={dtype:'q4f16',progress_callback:p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))status.textContent=`Downloading browser model… ${Math.round(p.progress)}%`;else if(p?.status)status.textContent=`Preparing browser AI… ${p.status}`;}};if(navigator.gpu)opts.device='webgpu';try{return await pipeline('text-generation',model,opts)}catch(error){if(!opts.device)throw error;status.textContent='WebGPU unavailable; retrying with CPU/WASM (slower)…';delete opts.device;return pipeline('text-generation',model,opts)}})().catch(error=>{pipelinePromise=null;throw error})}return pipelinePromise;}
-  async function generate(question,output){const generator=await getPipeline();status.textContent='Thinking locally in your browser…';const prompt=`<|im_start|>system\nYou are Inferno, a concise friendly physics tutor. Answer the user's question directly. Use plain text. Be honest about uncertainty. Describe simulations as simplified educational models, not precise scientific predictions. Do not claim to be a large server model.<|im_end|>\n<|im_start|>user\n${question}<|im_end|>\n<|im_start|>assistant\n`;const result=await generator(prompt,{max_new_tokens:160,do_sample:true,temperature:.65,top_p:.9,repetition_penalty:1.08,return_full_text:false});const value=result?.[0]?.generated_text;const text=typeof value==='string'?value:Array.isArray(value)?(value.at(-1)?.content||value.at(-1)?.text||''):'';if(!text.trim())throw new Error('Empty model output. Check the browser console.');output.textContent=text.replace(/<\|im_end\|>|<\|im_start\|>assistant/g,'').trim();status.textContent='SmolLM2-360M · running locally in this browser';}
-  form.addEventListener('submit',async event=>{event.preventDefault();event.stopImmediatePropagation();if(busy)return;const q=input.value.trim();if(!q)return;input.value='';message('user',q);route(q);const output=message('assistant','Loading the small AI model… first run may take a few minutes.','pending');busy=true;const send=form.querySelector('button[type="submit"]');if(send)send.disabled=true;try{await generate(q,output);output.parentElement.parentElement.classList.remove('pending')}catch(error){output.textContent=`Could not load the browser model. Check your internet connection, then refresh and retry. Details: ${error?.message||error}`;output.parentElement.parentElement.classList.remove('pending');output.parentElement.parentElement.classList.add('error');status.textContent='AI load failed · check connection and refresh';console.error('Inferno model error:',error)}finally{busy=false;if(send)send.disabled=false;input.focus()}},true);
+  async function generate(question){
+    const model=await getGenerator();if(status)status.textContent='Thinking locally…';
+    const prompt=`<|im_start|>system\nYou are Inferno, a concise friendly science tutor. Answer clearly in plain text. Be honest about uncertainty. Describe the playground as a simplified educational model, not an exact scientific simulator.<|im_end|>\n<|im_start|>user\n${question}<|im_end|>\n<|im_start|>assistant\n`;
+    const result=await model(prompt,{max_new_tokens:160,do_sample:true,temperature:.65,top_p:.9,repetition_penalty:1.08,return_full_text:false});
+    const generated=result?.[0]?.generated_text;
+    const text=typeof generated==='string'?generated:Array.isArray(generated)?(generated.at(-1)?.content||generated.at(-1)?.text||''):'';
+    if(!text.trim())throw new Error('Empty model reply');if(status)status.textContent='SmolLM2-360M · running in your browser';return text.replace(/<\|im_end\|>|<\|im_start\|>assistant/g,'').trim();
+  }
+  window.InfernoModel={generate};
 })();
