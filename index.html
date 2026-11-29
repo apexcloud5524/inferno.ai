@@ -17,49 +17,33 @@
       <nav id="projectHistory" class="project-history" aria-label="Recent projects"></nav>
       <div class="sidebar-footer"><span class="status-light"></span><div><b>Inferno V1</b><small>Browser creation studio</small></div></div>
     </aside>
-
     <section class="workspace">
       <header class="topbar">
         <div class="project-heading"><span class="eyebrow">CREATION WORKSPACE</span><h1 id="projectTitle">New project</h1></div>
         <div id="generationStatus" class="generation-status"><span class="status-light"></span><span>Ready</span></div>
-        <div class="top-actions">
-          <button id="previewTab" class="top-button active" type="button">Preview</button>
-          <button id="filesTab" class="top-button" type="button">Files</button>
-          <button id="downloadButton" class="top-button" type="button" disabled>Export HTML</button>
-        </div>
+        <div class="top-actions"><button id="previewTab" class="top-button active" type="button">Preview</button><button id="filesTab" class="top-button" type="button">Files</button><button id="downloadButton" class="top-button" type="button" disabled>Export HTML</button></div>
       </header>
-
       <section class="content-grid">
         <section class="preview-column">
           <div class="preview-toolbar"><div><span class="live-dot"></span><b id="previewLabel">Live preview</b><span id="previewMeta" class="preview-meta">Describe something to create</span></div><button id="runTestsButton" class="text-button" type="button" disabled>Run checks</button></div>
           <div id="previewPane" class="preview-pane">
-            <div id="welcome" class="welcome">
-              <div class="welcome-icon">◈</div><p class="eyebrow">YOUR CREATIVE WORKSPACE</p>
-              <h2>What would you like to make?</h2>
-              <p>Describe a website, mini-game, dashboard, calculator, or interactive physics demo. Inferno will create a starter project you can preview, edit, and export.</p>
-              <div class="starter-prompts"><button data-seed="A modern landing page for a coffee shop">Coffee shop website</button><button data-seed="A gravity sandbox where I can add planets anywhere">Gravity sandbox</button><button data-seed="A tiny game where I click moving stars">Clicking game</button></div>
-            </div>
+            <div id="welcome" class="welcome"><div class="welcome-icon">◈</div><p class="eyebrow">YOUR CREATIVE WORKSPACE</p><h2>What would you like to make?</h2><p>Describe a website, mini-game, dashboard, calculator, or interactive physics demo. Inferno will create a starter project you can preview, edit, and export.</p><div class="starter-prompts"><button data-seed="A modern landing page for a coffee shop">Coffee shop website</button><button data-seed="A gravity sandbox where I can add planets anywhere">Gravity sandbox</button><button data-seed="A tiny game where I click moving stars">Clicking game</button></div></div>
             <iframe id="projectPreview" title="Generated project preview" sandbox="allow-scripts" hidden></iframe>
           </div>
-          <section id="filesPane" class="files-pane" hidden>
-            <div class="file-list-wrap"><div class="file-list-title">PROJECT FILES</div><nav id="fileList" class="file-list"></nav></div>
-            <div class="file-editor-wrap"><div class="editor-toolbar"><span id="selectedFileName">Select a file</span><button id="saveFileButton" class="text-button" type="button" disabled>Save & preview</button></div><textarea id="fileEditor" spellcheck="false" aria-label="Project file editor" placeholder="Choose a project file to edit…" disabled></textarea></div>
-          </section>
+          <section id="filesPane" class="files-pane" hidden><div class="file-list-wrap"><div class="file-list-title">PROJECT FILES</div><nav id="fileList" class="file-list"></nav></div><div class="file-editor-wrap"><div class="editor-toolbar"><span id="selectedFileName">Select a file</span><button id="saveFileButton" class="text-button" type="button" disabled>Save & preview</button></div><textarea id="fileEditor" spellcheck="false" aria-label="Project file editor" placeholder="Choose a project file to edit…" disabled></textarea></div></section>
           <section id="testReport" class="test-report" hidden></section>
         </section>
-
         <aside class="assistant-panel">
-          <div class="assistant-header"><div class="assistant-avatar">✦</div><div><b>Inferno assistant</b><small id="assistantSubtitle">Plan · build · inspect</small></div><button id="clearChatButton" class="clear-button" type="button" title="Clear conversation">↻</button></div>
-          <div id="conversation" class="conversation" aria-live="polite">
-            <article class="message assistant-message"><div class="message-mark">✦</div><div class="message-body"><b>Inferno</b><p>I can build small, self-contained browser projects from a description. Tell me what you imagine, then ask for changes conversationally.</p><p class="message-hint">V1 supports websites, mini-games, dashboards, calculators, and a 2D gravity sandbox. More creation types are future work.</p></div></article>
-          </div>
+          <div class="assistant-header"><div class="assistant-avatar">✦</div><div><b>Inferno assistant</b><small id="assistantSubtitle">Chat · plan · build · inspect</small></div><button id="clearChatButton" class="clear-button" type="button" title="Clear conversation">↻</button></div>
+          <div id="conversation" class="conversation" aria-live="polite"><article class="message assistant-message"><div class="message-mark">✦</div><div class="message-body"><b>Inferno</b><p>Chat with me, ask questions, or describe something to create. I can answer conversationally and build starter websites, mini-games, dashboards, utilities, and physics demos.</p><p class="message-hint">I’ll say when a request is outside the current V1 tools rather than pretending I built it.</p></div></article></div>
           <div class="suggestions"><button data-seed="Make the page more colorful">Make it colorful</button><button data-seed="Add a planet to the scene">Add a planet</button></div>
-          <form id="promptForm" class="prompt-form"><textarea id="promptInput" rows="2" placeholder="Describe what to create or change…" aria-label="Message Inferno"></textarea><button type="submit" aria-label="Send message">➤</button></form>
-          <div class="composer-footer"><span id="modelStatus">Built-in creator ready · local model loads on first request</span><span>Enter to send · Shift+Enter for newline</span></div>
+          <form id="promptForm" class="prompt-form"><textarea id="promptInput" rows="2" placeholder="Ask anything or describe what to create…" aria-label="Message Inferno"></textarea><button type="submit" aria-label="Send message">➤</button></form>
+          <div class="composer-footer"><span id="modelStatus">Chat works now · small local model loads on first message</span><span>Enter to send · Shift+Enter for newline</span></div>
         </aside>
       </section>
     </section>
   </main>
   <script src="creator.js"></script>
+  <script src="chatbot.js"></script>
 </body>
 </html>
