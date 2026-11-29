@@ -3,52 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Inferno is an interactive physics sandbox with a local browser AI tutor.">
-  <title>Inferno — Physics Playground</title>
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="description" content="Inferno turns ideas into interactive browser projects.">
+  <title>Inferno — Create anything</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="app-layout">
-    <aside class="chat-sidebar">
-      <a class="brand" href="#"><span class="brand-icon">◈</span> INFERNO</a>
-      <button id="newChat" class="new-chat">＋ <span>New experiment</span></button>
-      <div class="sidebar-label">YOUR EXPERIMENTS</div>
-      <nav id="historyList" class="history-list" aria-label="Saved experiments"></nav>
-      <div class="model-card"><span class="status-dot"></span><div><b>Browser AI</b><small id="modelStatus">Ready to load small model</small></div></div>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Inferno home"><span class="brand-mark">◈</span> INFERNO</a>
+      <button id="newProjectButton" class="new-project" type="button">＋ <span>New project</span></button>
+      <div class="sidebar-heading">RECENT PROJECTS</div>
+      <nav id="projectHistory" class="project-history" aria-label="Recent projects"></nav>
+      <div class="sidebar-footer"><span class="status-light"></span><div><b>Inferno V1</b><small>Browser creation studio</small></div></div>
     </aside>
 
-    <section class="main-area">
+    <section class="workspace">
       <header class="topbar">
-        <div class="experiment-title"><span class="eyebrow">INTERACTIVE EXPERIMENT</span><h1 id="experimentTitle">Black hole playground</h1></div>
-        <label class="scene-picker"><span>SCENE</span><select id="sceneSelect" aria-label="Choose a simulation"><option value="blackhole">Black hole</option><option value="solar">Solar system</option><option value="sandbox">Gravity sandbox</option><option value="projectile">Projectile motion</option><option value="pendulum">Double pendulum</option><option value="pi">Rolling circle / pi</option><option value="fusion">Fusion plasma</option></select></label>
-        <div class="top-actions"><button id="pauseButton" class="icon-btn" title="Pause">Ⅱ</button><button id="resetButton" class="icon-btn" title="Reset">↻</button><button id="fullscreenButton" class="icon-btn" title="Fullscreen">⛶</button></div>
+        <div class="project-heading"><span class="eyebrow">CREATION WORKSPACE</span><h1 id="projectTitle">New project</h1></div>
+        <div id="generationStatus" class="generation-status"><span class="status-light"></span><span>Ready</span></div>
+        <div class="top-actions">
+          <button id="previewTab" class="top-button active" type="button">Preview</button>
+          <button id="filesTab" class="top-button" type="button">Files</button>
+          <button id="downloadButton" class="top-button" type="button" disabled>Export HTML</button>
+        </div>
       </header>
 
-      <section class="stage" id="stage">
-        <canvas id="playground" aria-label="Interactive physics simulation"></canvas>
-        <div class="stage-badges"><span class="live-tag"><i></i><span id="runState">LIVE</span></span><span id="fpsCounter" class="fps-tag">— FPS</span></div>
-        <div id="stageTools" class="stage-tools"><button data-place="planet" class="tool-active">＋ Planet</button><button data-place="star">＋ Star</button><button data-place="asteroid">＋ Asteroid</button><button data-place="select">↖ Move</button></div>
-        <div class="canvas-mark">APEX PHYSICS · PLAYGROUND</div>
-        <div class="stage-caption"><b id="sceneCaption">Black hole</b><span id="sceneHelp">Add a planet, then watch its path. Click the canvas to place it; drag it to alter its motion.</span></div>
-      </section>
+      <section class="content-grid">
+        <section class="preview-column">
+          <div class="preview-toolbar"><div><span class="live-dot"></span><b id="previewLabel">Live preview</b><span id="previewMeta" class="preview-meta">Describe something to create</span></div><button id="runTestsButton" class="text-button" type="button" disabled>Run checks</button></div>
+          <div id="previewPane" class="preview-pane">
+            <div id="welcome" class="welcome">
+              <div class="welcome-icon">◈</div><p class="eyebrow">YOUR CREATIVE WORKSPACE</p>
+              <h2>What would you like to make?</h2>
+              <p>Describe a website, mini-game, dashboard, calculator, or interactive physics demo. Inferno will create a starter project you can preview, edit, and export.</p>
+              <div class="starter-prompts"><button data-seed="A modern landing page for a coffee shop">Coffee shop website</button><button data-seed="A gravity sandbox where I can add planets anywhere">Gravity sandbox</button><button data-seed="A tiny game where I click moving stars">Clicking game</button></div>
+            </div>
+            <iframe id="projectPreview" title="Generated project preview" sandbox="allow-scripts" hidden></iframe>
+          </div>
+          <section id="filesPane" class="files-pane" hidden>
+            <div class="file-list-wrap"><div class="file-list-title">PROJECT FILES</div><nav id="fileList" class="file-list"></nav></div>
+            <div class="file-editor-wrap"><div class="editor-toolbar"><span id="selectedFileName">Select a file</span><button id="saveFileButton" class="text-button" type="button" disabled>Save & preview</button></div><textarea id="fileEditor" spellcheck="false" aria-label="Project file editor" placeholder="Choose a project file to edit…" disabled></textarea></div>
+          </section>
+          <section id="testReport" class="test-report" hidden></section>
+        </section>
 
-      <section class="chat-panel">
-        <div class="chat-head"><div><b>Inferno</b><span>Ask, build, experiment</span></div><span class="local-badge">LOCAL AI</span></div>
-        <div id="chatLog" class="chat-log" aria-live="polite"><article class="message assistant"><div class="avatar">✦</div><div class="message-content"><b>Inferno</b><p>Describe a scenario or ask a question. I’ll open a matching simulation when possible. Try “A planet falling into a black hole” or “Explain pi”.</p></div></article></div>
-        <div class="prompt-suggestions"><button data-prompt="Add a planet to this black hole">＋ Add planet</button><button data-prompt="Make a solar system">Solar system</button><button data-prompt="Explain pi with a rolling circle">Explain pi</button></div>
-        <form id="chatForm" class="chat-form"><input id="promptInput" autocomplete="off" placeholder="Describe a scene or ask Inferno…" aria-label="Message Inferno"><button type="submit" aria-label="Send message">➤</button></form>
-        <small class="chat-disclaimer">Small model runs in your browser after its first download. Answers and physics are educational approximations.</small>
+        <aside class="assistant-panel">
+          <div class="assistant-header"><div class="assistant-avatar">✦</div><div><b>Inferno assistant</b><small id="assistantSubtitle">Plan · build · inspect</small></div><button id="clearChatButton" class="clear-button" type="button" title="Clear conversation">↻</button></div>
+          <div id="conversation" class="conversation" aria-live="polite">
+            <article class="message assistant-message"><div class="message-mark">✦</div><div class="message-body"><b>Inferno</b><p>I can build small, self-contained browser projects from a description. Tell me what you imagine, then ask for changes conversationally.</p><p class="message-hint">V1 supports websites, mini-games, dashboards, calculators, and a 2D gravity sandbox. More creation types are future work.</p></div></article>
+          </div>
+          <div class="suggestions"><button data-seed="Make the page more colorful">Make it colorful</button><button data-seed="Add a planet to the scene">Add a planet</button></div>
+          <form id="promptForm" class="prompt-form"><textarea id="promptInput" rows="2" placeholder="Describe what to create or change…" aria-label="Message Inferno"></textarea><button type="submit" aria-label="Send message">➤</button></form>
+          <div class="composer-footer"><span id="modelStatus">Built-in creator ready · local model loads on first request</span><span>Enter to send · Shift+Enter for newline</span></div>
+        </aside>
       </section>
     </section>
-
-    <aside class="inspector">
-      <div class="inspector-tabs" role="tablist"><button id="controlsTab" class="tab active" role="tab">Controls</button><button id="learnTab" class="tab" role="tab">Learn / Slides</button></div>
-      <section id="controlsView" class="inspector-view"><div class="inspector-heading"><div><span class="eyebrow">TUNE THE SCENE</span><h2>Parameters</h2></div><button id="randomizeButton" class="subtle-btn">Randomize</button></div><div id="controls" class="controls"></div><div id="telemetry" class="telemetry"></div><div class="object-actions"><button id="addPlanetButton">＋ Add planet</button><button id="addObjectButton">＋ Add selected object</button></div><p class="inspector-note">Use the canvas tools to place bodies. Drag a body and release to give it a push.</p></section>
-      <section id="learnView" class="inspector-view learn-view" role="tabpanel" hidden><span class="eyebrow">CONCEPT NOTES</span><div id="lessonContent"></div></section>
-    </aside>
   </main>
-  <script src="app.js"></script>
-  <script src="model.js"></script>
+  <script src="creator.js"></script>
 </body>
 </html>
