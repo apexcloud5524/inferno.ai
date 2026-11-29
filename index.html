@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Inferno — an interactive physics playground and local physics tutor.">
+  <meta name="description" content="Inferno — an interactive physics sandbox with a small browser AI tutor.">
   <title>Inferno — Physics Playground</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -23,6 +23,7 @@
         <button class="history-item" data-scene="airfoil"><span>≋</span> Airfoil lift</button>
         <button class="history-item" data-scene="fusion"><span>✦</span> Fusion reactor</button>
         <button class="history-item" data-scene="pendulum"><span>⌇</span> Double pendulum</button>
+        <button class="history-item" data-scene="sandbox"><span>✣</span> Physics sandbox</button>
       </nav>
       <div class="sidebar-footer"><i class="status-dot"></i><div><strong>Local AI model</strong><small>SmolLM2 · runs in browser</small></div></div>
     </aside>
@@ -31,28 +32,37 @@
         <div class="title-area"><p class="eyebrow">PHYSICS PLAYGROUND</p><h1 id="experimentTitle">Black hole accretion</h1></div>
         <label class="selector-label" for="sceneSelect">SIMULATION
           <select id="sceneSelect">
-            <option value="blackhole">Black hole accretion</option><option value="projectile">Projectile motion</option><option value="orbital">Orbital mechanics</option><option value="pi">Pi & rolling circle</option><option value="criticality">Reactor criticality</option><option value="airfoil">Airfoil lift</option><option value="fusion">Fusion reactor</option><option value="pendulum">Double pendulum</option><option value="particles">Particle field</option>
+            <option value="blackhole">Black hole accretion</option><option value="projectile">Projectile motion</option><option value="orbital">Orbital mechanics</option><option value="pi">Pi & rolling circle</option><option value="criticality">Reactor criticality</option><option value="airfoil">Airfoil lift</option><option value="fusion">Fusion reactor</option><option value="pendulum">Double pendulum</option><option value="particles">Particle field</option><option value="sandbox">Physics sandbox</option>
           </select>
         </label>
         <div class="top-actions"><button class="icon-button" id="pauseButton" type="button" title="Pause simulation" aria-label="Pause simulation">Ⅱ</button><button class="icon-button" id="resetButton" type="button" title="Reset simulation" aria-label="Reset simulation">↻</button><button class="icon-button" id="fullscreenButton" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button></div>
       </header>
       <div class="main-grid">
-        <section class="stage-panel" aria-label="Simulation stage"><canvas id="playground" aria-label="Live physics simulation"></canvas><div class="stage-overlay"><span class="live-pill"><i></i><span id="runState">LIVE</span></span><span class="fps" id="fpsCounter">— FPS</span></div><div class="canvas-watermark">APEX PHYSICS · V1</div><div class="object-info"><strong id="objectName">Black hole accretion</strong><span id="objectDescription">Matter spirals inward under gravity. Ask to add a planet.</span></div></section>
+        <section class="stage-panel" aria-label="Simulation stage">
+          <canvas id="playground" aria-label="Live physics simulation"></canvas>
+          <div class="stage-overlay"><span class="live-pill"><i></i><span id="runState">LIVE</span></span><span class="fps" id="fpsCounter">— FPS</span></div>
+          <div class="canvas-watermark">APEX PHYSICS · V1</div>
+          <div class="object-info"><strong id="objectName">Black hole accretion</strong><span id="objectDescription">Matter spirals inward under gravity. Ask to add a planet.</span></div>
+        </section>
         <aside class="controls-panel">
           <div class="panel-tabs" role="tablist" aria-label="Simulation information"><button class="panel-tab active" id="controlsTab" role="tab" aria-selected="true" type="button">Controls</button><button class="panel-tab" id="learnTab" role="tab" aria-selected="false" type="button">Learn / Slides</button></div>
-          <section id="controlsView" role="tabpanel"><div class="controls-heading"><div><p class="eyebrow">ADJUST THE MODEL</p><h2>Parameters</h2></div><div class="control-actions"><button class="small-button" id="addPlanetButton" type="button">＋ Planet</button><button class="small-button" id="randomizeButton" type="button">Randomize</button></div></div><div id="controls" class="controls"></div><section id="telemetry" class="telemetry"></section></section>
+          <section id="controlsView" role="tabpanel">
+            <div class="controls-heading"><div><p class="eyebrow">ADJUST THE MODEL</p><h2>Parameters</h2></div><div class="control-actions"><button class="small-button" id="addPlanetButton" type="button">＋ Planet</button><button class="small-button" id="randomizeButton" type="button">Randomize</button></div></div>
+            <div id="controls" class="controls"></div><section id="telemetry" class="telemetry"></section>
+          </section>
           <section id="learnView" class="learn-view" role="tabpanel" hidden></section>
         </aside>
       </div>
       <section class="chat-bar" aria-label="Tutor chat">
-        <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message assistant"><span class="message-avatar">✦</span><div><b>Inferno · browser AI</b><p>First use downloads a small model (about 250 MB) into your browser cache. Then ask a question or try “Add a planet to this black hole”.</p></div></div></div>
-        <div class="prompt-chips"><button data-prompt="Explain pi to me">Explain pi</button><button data-prompt="How does a nuclear reactor stay critical?">Reactor criticality</button><button data-prompt="Add a planet to this black hole">Add a planet</button><button data-prompt="Create a solar system">Solar system</button></div>
+        <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message assistant"><span class="message-avatar">✦</span><div><b>Inferno · browser AI</b><p>Ask a physics question or describe what to build. Switch to Physics sandbox to add, drag, and collide objects.</p></div></div></div>
+        <div class="prompt-chips"><button data-prompt="Explain pi to me">Explain pi</button><button data-prompt="How does a nuclear reactor stay critical?">Reactor criticality</button><button data-prompt="Add a planet to this black hole">Add a planet</button><button data-prompt="Open the physics sandbox">Sandbox</button></div>
         <form id="chatForm"><div class="chat-input-wrap"><span class="spark">✦</span><input id="promptInput" autocomplete="off" placeholder="Ask a question or describe an object to build…" aria-label="Ask Inferno"><button type="submit" class="send-button" aria-label="Send to Inferno">➤</button></div></form>
-        <p id="modelStatus" class="local-note">Small AI model not loaded yet · first reply takes longer</p>
+        <p id="modelStatus" class="local-note">SmolLM2 loads on first message · browser needs internet for initial download</p>
       </section>
     </section>
   </main>
   <script src="app.js"></script>
+  <script src="sandbox.js"></script>
   <script src="model.js"></script>
 </body>
 </html>
