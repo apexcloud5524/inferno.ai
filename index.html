@@ -1,49 +1,7 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a0c">
-  <meta name="description" content="Inferno turns ideas into interactive browser projects.">
-  <title>Inferno — Create anything</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <main class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Inferno home"><span class="brand-mark">◈</span> INFERNO</a>
-      <button id="newProjectButton" class="new-project" type="button">＋ <span>New project</span></button>
-      <div class="sidebar-heading">RECENT PROJECTS</div>
-      <nav id="projectHistory" class="project-history" aria-label="Recent projects"></nav>
-      <div class="sidebar-footer"><span class="status-light"></span><div><b>Inferno V1</b><small>Browser creation studio</small></div></div>
-    </aside>
-    <section class="workspace">
-      <header class="topbar">
-        <div class="project-heading"><span class="eyebrow">CREATION WORKSPACE</span><h1 id="projectTitle">New project</h1></div>
-        <div id="generationStatus" class="generation-status"><span class="status-light"></span><span>Ready</span></div>
-        <div class="top-actions"><button id="previewTab" class="top-button active" type="button">Preview</button><button id="filesTab" class="top-button" type="button">Files</button><button id="downloadButton" class="top-button" type="button" disabled>Export HTML</button></div>
-      </header>
-      <section class="content-grid">
-        <section class="preview-column">
-          <div class="preview-toolbar"><div><span class="live-dot"></span><b id="previewLabel">Live preview</b><span id="previewMeta" class="preview-meta">Describe something to create</span></div><button id="runTestsButton" class="text-button" type="button" disabled>Run checks</button></div>
-          <div id="previewPane" class="preview-pane">
-            <div id="welcome" class="welcome"><div class="welcome-icon">◈</div><p class="eyebrow">YOUR CREATIVE WORKSPACE</p><h2>What would you like to make?</h2><p>Describe a website, mini-game, dashboard, calculator, or interactive physics demo. Inferno will create a starter project you can preview, edit, and export.</p><div class="starter-prompts"><button data-seed="A modern landing page for a coffee shop">Coffee shop website</button><button data-seed="A gravity sandbox where I can add planets anywhere">Gravity sandbox</button><button data-seed="A tiny game where I click moving stars">Clicking game</button></div></div>
-            <iframe id="projectPreview" title="Generated project preview" sandbox="allow-scripts" hidden></iframe>
-          </div>
-          <section id="filesPane" class="files-pane" hidden><div class="file-list-wrap"><div class="file-list-title">PROJECT FILES</div><nav id="fileList" class="file-list"></nav></div><div class="file-editor-wrap"><div class="editor-toolbar"><span id="selectedFileName">Select a file</span><button id="saveFileButton" class="text-button" type="button" disabled>Save & preview</button></div><textarea id="fileEditor" spellcheck="false" aria-label="Project file editor" placeholder="Choose a project file to edit…" disabled></textarea></div></section>
-          <section id="testReport" class="test-report" hidden></section>
-        </section>
-        <aside class="assistant-panel">
-          <div class="assistant-header"><div class="assistant-avatar">✦</div><div><b>Inferno assistant</b><small id="assistantSubtitle">Chat · plan · build · inspect</small></div><button id="clearChatButton" class="clear-button" type="button" title="Clear conversation">↻</button></div>
-          <div id="conversation" class="conversation" aria-live="polite"><article class="message assistant-message"><div class="message-mark">✦</div><div class="message-body"><b>Inferno</b><p>Chat with me, ask questions, or describe something to create. I can answer conversationally and build starter websites, mini-games, dashboards, utilities, and physics demos.</p><p class="message-hint">I’ll say when a request is outside the current V1 tools rather than pretending I built it.</p></div></article></div>
-          <div class="suggestions"><button data-seed="Make the page more colorful">Make it colorful</button><button data-seed="Add a planet to the scene">Add a planet</button></div>
-          <form id="promptForm" class="prompt-form"><textarea id="promptInput" rows="2" placeholder="Ask anything or describe what to create…" aria-label="Message Inferno"></textarea><button type="submit" aria-label="Send message">➤</button></form>
-          <div class="composer-footer"><span id="modelStatus">Chat works now · small local model loads on first message</span><span>Enter to send · Shift+Enter for newline</span></div>
-        </aside>
-      </section>
-    </section>
-  </main>
-  <script src="creator.js"></script>
-  <script src="chatbot.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>INFERNO AI</title><link rel="stylesheet" href="styles.css"></head><body>
+<main class="shell">
+  <aside class="rail"><button id="brand" class="brand" title="New chat">◈ <span>INFERNO</span></button><nav id="chatList"></nav><div class="railFoot"><span class="dot"></span><div><b>Inferno AI</b><small id="aiState">Online · local</small></div></div></aside>
+  <section class="chatSide"><header class="chatHead"><div><small>WORKSPACE</small><h1 id="chatTitle">New creation</h1></div><button id="newChat">＋ New chat</button></header><div id="messages" class="messages"><article class="message ai"><div class="avatar">✦</div><div><b>Inferno</b><p>What should we make, explore, or understand?</p></div></article></div><div class="suggestions"><button data-prompt="Create a modern portfolio website">Portfolio</button><button data-prompt="Create a gravity sandbox">Gravity</button><button data-prompt="Explain Picogk by LEAP71">Picogk</button></div><form id="composer"><textarea id="prompt" rows="1" placeholder="Message Inferno…"></textarea><button type="submit" aria-label="Send">➤</button></form></section>
+  <section class="stage"><header class="stageHead"><div><small id="modeLabel">CREATION</small><h2 id="projectTitle">Untitled project</h2></div><div class="actions"><button id="pauseBtn" title="Pause physics">Ⅱ</button><button id="resetBtn" title="Reset scene">↻</button><button id="exportBtn" disabled>Export</button></div></header><div id="previewWrap" class="previewWrap"><iframe id="preview" sandbox="allow-scripts" title="Project preview"></iframe><canvas id="physics" hidden></canvas><div id="empty" class="empty"><div class="mark">◈</div><h3>Imagine it. Inferno builds it.</h3><p>Ask for a website, game, dashboard, calculator, or a physics world.</p></div></div><footer class="stageFoot"><span id="status">Ready</span><span id="metrics">No project</span></footer></section>
+</main><script src="inferno.js"></script></body></html>
